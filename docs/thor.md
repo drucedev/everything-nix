@@ -47,8 +47,11 @@ sudo sh -c 'nix key convert-secret-to-public < /etc/nix/thor-signing-key'
 
 ```sh
 sudo nixos-rebuild switch --flake .#Thor
+needs-reboot       # reports whether the kernel, initrd, or modules changed
 nix flake update   # a GitHub Action also does this daily
 ```
+
+`uu-thor` pulls, rebuilds, and runs `needs-reboot` in one step.
 
 ## T3 Code mobile
 
