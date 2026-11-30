@@ -26,6 +26,13 @@
 
       networking.networkmanager.enable = true;
 
+      users.users."andrei.kukharau" = {
+        isNormalUser = true;
+        description = "Andrei Kukharau (work)";
+        extraGroups = [ "networkmanager" ];
+        shell = pkgs.zsh;
+      };
+
       programs.zsh.shellAliases = {
         uu-thor = "(cd ~/everything-nix && git pull && sudo nixos-rebuild switch --flake .#Thor && needs-reboot)";
         uu-ivaldi = "(cd ~/everything-nix && git pull && nixos-rebuild switch --flake .#Ivaldi --target-host druce@ivaldi.lan --ask-sudo-password && ssh druce@ivaldi.lan needs-reboot)";
