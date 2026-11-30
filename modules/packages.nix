@@ -41,29 +41,6 @@ let
       ai.open-code-review
     ];
 
-  t3codeWithTranscription =
-    pkgs:
-    let
-      system = pkgs.stdenv.hostPlatform.system;
-      t3 = inputs.llm-agents.packages.${system}.t3code;
-      pnpmStore = "$out/libexec/t3code/apps/server/node_modules/.pnpm";
-    in
-    t3.override {
-      t3code-unwrapped = t3.unwrapped.overrideAttrs (old: {
-        buildInputs = old.buildInputs ++ [
-          inputs.llm-agents.inputs.nixpkgs.legacyPackages.${system}.vulkan-loader
-        ];
-        postFixup = old.postFixup + ''
-          speechLibs=(
-            ${pnpmStore}/@koromix+koffi-linux-x64@*/node_modules/@koromix/koffi-linux-x64/linux_x64
-            ${pnpmStore}/@transcribe-cpp+linux-x64-cpu-vulkan@*/node_modules/@transcribe-cpp/linux-x64-cpu-vulkan
-          )
-          for dir in "''${speechLibs[@]}"; do test -d "$dir"; done
-          autoPatchelf "''${speechLibs[@]}"
-        '';
-      });
-    };
-
   ivaldiAgentPackages =
     pkgs:
     let
@@ -105,7 +82,7 @@ let
       ai.grok-bot
       ai.beads
       ai.beads-viewer
-      (ai.t3code-desktop.override { t3code = t3codeWithTranscription pkgs; })
+      ai.t3code-desktop
       inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop
     ]
     ++ agentTools pkgs;
