@@ -25,7 +25,7 @@
     ];
   };
 
-  config.flake.nixosConfigurations.Ivaldi = inputs.nixpkgs-stable.lib.nixosSystem {
+  config.flake.nixosConfigurations.Ivaldi = inputs.nixpkgs.lib.nixosSystem {
     modules = config.nixos.modules ++ [
       { nixpkgs.hostPlatform = "x86_64-linux"; }
       {

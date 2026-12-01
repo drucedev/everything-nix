@@ -32,8 +32,7 @@ shared options and never import one another.
 
 ## Inputs
 
-- `nixpkgs` (`nixpkgs-26.05-darwin`): per-system tools; agenix follows it.
-- `nixpkgs-stable` (`nixos-26.05`): Ivaldi.
+- `nixpkgs` (`nixos-26.05`): Ivaldi and per-system tools; agenix follows it.
 - `nixpkgs-unstable` (`nixos-unstable`): Thor and the dev shell.
 
 ## Conventions
