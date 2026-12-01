@@ -1,9 +1,11 @@
 # everything-nix
 
-Nix system configuration for three machines:
+Nix system configuration for two machines:
 
 - [Thor](docs/thor.md) — NixOS desktop, x86_64-linux
 - [Ivaldi](docs/ivaldi.md) — NixOS home server, x86_64-linux
-- [Odin](docs/odin.md) — macOS with nix-darwin, x86_64-darwin
+
+Odin (macOS with nix-darwin, x86_64-darwin) is retired; its configuration is
+kept on the `odin` branch.
 
 Dotfiles are not managed here. They live in a separate GNU stow repository.

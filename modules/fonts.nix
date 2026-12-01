@@ -10,10 +10,4 @@ in
       fonts.enableDefaultPackages = true;
       fonts.packages = fontPackages pkgs;
     };
-
-  config.darwin.odin =
-    { pkgs, ... }:
-    {
-      fonts.packages = fontPackages pkgs;
-    };
 }

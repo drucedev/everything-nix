@@ -1,13 +1,14 @@
 # AGENTS.md
 
-Dendritic Nix flake for Thor (NixOS desktop), Ivaldi (NixOS server), and Odin
-(x86_64-darwin). Human install and rebuild steps live in `docs/<host>.md`;
+Dendritic Nix flake for Thor (NixOS desktop) and Ivaldi (NixOS server). Odin
+(x86_64-darwin) is retired; its configuration lives on the `odin` branch.
+Human install and rebuild steps live in `docs/<host>.md`;
 `README.md` states only what the repository is.
 
 ## Safety
 
 Verify with non-activating evaluation only: `nix eval` and
-`nix flake check --no-build`. Never run `nixos-rebuild`, `darwin-rebuild`,
+`nix flake check --no-build`. Never run `nixos-rebuild`,
 `disko`, `reboot`, or anything that activates a configuration or restarts
 services, and never use `sudo` for system changes; hand those commands to the
 user.
@@ -19,26 +20,21 @@ Every file under `modules/` is a flake-parts module auto-imported by
 ([dendritic](https://github.com/mightyiam/dendritic)). Modules contribute to
 shared options and never import one another.
 
-- `modules/hosts.nix` alone calls `nixosSystem`/`darwinSystem`, composing the
+- `modules/hosts.nix` alone calls `nixosSystem`, composing the
   `deferredModule`s `<class>.base`, `<class>.<host>`, and the user modules.
   Never pass `specialArgs`.
 - Host modules are functions so the system constructor injects `pkgs`;
   flake-parts provides no `pkgs` at module top level.
-- disko and agenix join every NixOS eval through `config.nixos.modules`; Odin
-  lists agenix directly in `hosts.nix`.
+- disko and agenix join every NixOS eval through `config.nixos.modules`.
 - Shared users live in `modules/users/<name>.nix`, host-only users in the host
   module. Dotfiles live in a separate GNU stow repository; keep home-manager
   out.
 
 ## Inputs
 
-- `nixpkgs` (`nixpkgs-26.05-darwin`): Odin and per-system tools; `darwin`
-  follows it.
+- `nixpkgs` (`nixpkgs-26.05-darwin`): per-system tools; agenix follows it.
 - `nixpkgs-stable` (`nixos-26.05`): Ivaldi.
-- `nixpkgs-unstable` (`nixos-unstable`): Thor.
-
-Keep `nixpkgs` and `darwin` on 26.05, the last release supporting
-x86_64-darwin; the Linux inputs may advance.
+- `nixpkgs-unstable` (`nixos-unstable`): Thor and the dev shell.
 
 ## Conventions
 
@@ -57,7 +53,7 @@ nix flake check --no-build
 ```
 
 New files are invisible to the flake until tracked or added with `git add -N`.
-CI evaluates Linux and x86_64-darwin separately; the automatic
+CI evaluates x86_64-linux only; the automatic
 `<host>-supported-packages` checks reject packages whose platforms do not match
 the host OS. For refactors, compare evaluated behaviour before and after:
 system package names, important option values, and the `drvPath`s of

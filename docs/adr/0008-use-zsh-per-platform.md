@@ -2,7 +2,7 @@
 
 Date: 2026-11-22
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0017](0017-retire-odin.md)
 
 ## Decision
 

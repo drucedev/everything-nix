@@ -2,14 +2,9 @@
 
 {
   perSystem =
-    {
-      pkgs,
-      system,
-      inputs',
-      ...
-    }:
+    { inputs', ... }:
     let
-      shellPkgs = if system == "x86_64-linux" then inputs'.nixpkgs-unstable.legacyPackages else pkgs;
+      shellPkgs = inputs'.nixpkgs-unstable.legacyPackages;
     in
     {
       devShells.default = shellPkgs.mkShell {

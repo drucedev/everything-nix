@@ -11,7 +11,7 @@ let
       curl
       ffmpeg
       tree-sitter
-      (if stdenv.hostPlatform.isDarwin then clang else gcc)
+      gcc
       zoxide
       fastfetch
       proton-pass-cli
@@ -58,7 +58,7 @@ let
   druceApps =
     pkgs: with pkgs; [
       zed-editor
-      (if stdenv.hostPlatform.isDarwin then ghostty-bin else ghostty)
+      ghostty
     ];
 
   thorExtraPackages =
@@ -87,13 +87,6 @@ let
     ]
     ++ agentTools pkgs;
 
-  odinSystemApps =
-    pkgs: with pkgs; [
-      raycast
-      proton-vpn
-      pnpm
-    ];
-
 in
 {
   config.nixos.thor =
@@ -106,12 +99,5 @@ in
     { pkgs, ... }:
     {
       environment.systemPackages = sharedCli pkgs ++ ivaldiAgentPackages pkgs;
-    };
-
-  config.darwin.odin =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = sharedCli pkgs ++ odinSystemApps pkgs;
-      users.users.druce.packages = druceApps pkgs ++ [ pkgs.obsidian ];
     };
 }
