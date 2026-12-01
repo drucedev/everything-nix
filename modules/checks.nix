@@ -5,7 +5,7 @@
 }:
 
 let
-  hosts = config.flake.nixosConfigurations // config.flake.darwinConfigurations;
+  hosts = config.flake.nixosConfigurations;
 
   osOf = system: lib.last (lib.splitString "-" system);
 
