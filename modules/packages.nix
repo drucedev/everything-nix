@@ -29,6 +29,18 @@ let
       neovim
     ];
 
+  t3code =
+    pkgs:
+    let
+      ai = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+    in
+    ai.t3code.override {
+      providerPackages = [
+        ai.claude-code
+        ai.codex
+      ];
+    };
+
   agentTools =
     pkgs:
     let
@@ -43,17 +55,13 @@ let
 
   ivaldiAgentPackages =
     pkgs:
-    let
-      t3 = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
-    in
     agentTools pkgs
     ++ [
-      t3
+      (t3code pkgs)
       pkgs.age
       pkgs.tmux
       pkgs.unzip
-    ]
-    ++ t3.providerPackages;
+    ];
 
   druceApps =
     pkgs: with pkgs; [
@@ -82,7 +90,7 @@ let
       ai.grok-bot
       ai.beads
       ai.beads-viewer
-      ai.t3code-desktop
+      (t3code pkgs).desktop
       inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop
     ]
     ++ agentTools pkgs;
