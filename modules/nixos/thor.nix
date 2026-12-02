@@ -29,8 +29,18 @@
       users.users."andrei.kukharau" = {
         isNormalUser = true;
         description = "Andrei Kukharau (work)";
-        extraGroups = [ "networkmanager" ];
+        extraGroups = [
+          "networkmanager"
+          "podman"
+        ];
         shell = pkgs.zsh;
+      };
+
+      virtualisation.podman = {
+        enable = true;
+        dockerCompat = true;
+        dockerSocket.enable = true;
+        defaultNetwork.settings.dns_enabled = true;
       };
 
       programs.zsh.shellAliases = {
