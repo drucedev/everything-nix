@@ -2,7 +2,7 @@
 
 Date: 2026-11-27
 
-Status: Accepted
+Status: Superseded; Hermes was removed unused
 
 ## Context
 

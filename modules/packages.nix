@@ -106,7 +106,6 @@ let
       ai.beads
       ai.beads-viewer
       (t3code pkgs).desktop
-      inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop
     ]
     ++ agentTools pkgs;
 
