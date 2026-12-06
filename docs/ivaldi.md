@@ -107,7 +107,7 @@ as root. `nixos-rebuild` updates the command, while `t3 update` updates the
 server runtime that `t3 service install` pins under `~/.t3`.
 
 T3 and every agent it starts run as the unprivileged `agent` user
-([ADR 15](adr/0015-run-agents-as-an-unprivileged-user-on-ivaldi.md)), never as
+([ADR 7](adr/0007-run-t3-code-as-an-unprivileged-user-on-ivaldi.md)), never as
 `druce`. `agent` has no SSH login. Open a full login session for it from
 druce's SSH session. `systemctl --user` needs that session, which
 `sudo -u agent` does not provide:

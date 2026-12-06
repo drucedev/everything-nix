@@ -1,4 +1,4 @@
-# 14. Sign Thor's builds for deployment to Ivaldi
+# 10. Sign Thor's builds for deployment to Ivaldi
 
 Date: 2026-11-25
 

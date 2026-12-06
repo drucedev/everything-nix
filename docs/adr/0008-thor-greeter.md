@@ -1,4 +1,4 @@
-# 12. Run regreet in a minimal niri session on Thor
+# 8. Run regreet in a minimal niri session on Thor
 
 Date: 2026-11-22
 
@@ -26,11 +26,10 @@ and the greeter user cannot read Druce's 700-mode home directory.
 - regreet matches the desktop: Catppuccin Mocha with a mauve accent,
   JetBrainsMono Nerd Font, dark mode, and the vendored wallpaper from a store
   path. regreet reads these settings whichever compositor hosts it.
-- `greeter.css` follows regreet 0.5.0's widget tree: the login and clock
-  frames carry `.background`; entries, buttons, and labels are styled by node
-  type because regreet sets no CSS IDs.
+- `greeter.css` styles regreet 0.5.0's widgets by node type because regreet
+  sets no CSS IDs.
 - awww paints the same wallpaper, shipped world-readable as
   `/etc/greetd/awww-greeter.png`, on every output, covering the monitors
-  regreet's window does not. Its daemon starts inside the greeter session and
-  dies with it; its socket name derives from that session's `WAYLAND_DISPLAY`,
+  regreet's window does not. Its daemon lives and dies with the greeter
+  session, and its socket name derives from that session's `WAYLAND_DISPLAY`,
   so it never touches Druce's awww daemon.

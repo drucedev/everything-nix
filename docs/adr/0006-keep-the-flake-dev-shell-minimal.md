@@ -1,4 +1,4 @@
-# 7. Keep the flake's dev shell minimal
+# 6. Keep the flake's dev shell minimal
 
 Date: 2026-11-22
 

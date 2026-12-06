@@ -1,4 +1,4 @@
-# 13. Thor desktop session services
+# 9. Thor desktop session services
 
 Date: 2026-11-22
 

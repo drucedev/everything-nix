@@ -12,15 +12,12 @@ provides no `pkgs` at module top level.
 
 ## Decision
 
-- `modules/hosts.nix` is the only file that calls `nixosSystem` or
-  `darwinSystem`. Nothing is passed through `specialArgs`.
-- External NixOS modules join every NixOS eval through `config.nixos.modules`.
-  Odin's only external module, agenix, is listed directly in `hosts.nix`.
-- Host modules (`nixos.thor`, `nixos.ivaldi`, `darwin.odin`) are functions,
-  so the system constructor injects `pkgs`.
-- NixOS hosts set `nixpkgs.hostPlatform` in a module because the
-  `nixosSystem` `system` argument is deprecated on unstable. nix-darwin still
-  accepts `system`, so Odin passes it directly.
+- `modules/hosts.nix` is the only file that calls `nixosSystem`. Nothing is
+  passed through `specialArgs`.
+- External NixOS modules join every eval through `config.nixos.modules`.
+- Host modules are functions, so the system constructor injects `pkgs`.
+- Hosts set `nixpkgs.hostPlatform` in a module because the `nixosSystem`
+  `system` argument is deprecated on unstable.
 
 ## Consequences
 
