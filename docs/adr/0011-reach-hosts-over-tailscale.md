@@ -19,6 +19,9 @@ T3 Code on both from anywhere, without forwarding ports on the router.
   key lives in `/var/lib/tailscale`, outside the flake. Key expiry is disabled
   for both hosts in the admin console, so they stay reachable while away.
 - OpenSSH stays the SSH server; Tailscale SSH is not enabled.
+- Ivaldi advertises its LAN address `192.168.1.5/32` as a subnet route for
+  the home lab ([ADR 12](0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
+  A tailnet policy must grant that address as a destination.
 
 ## Consequences
 

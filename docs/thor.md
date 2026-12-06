@@ -86,13 +86,14 @@ dotfiles repo under `linux/.config/quickshell/druce/`; once stowed with a
 ## Secrets
 
 No age key is needed to install. When adding secrets, generate the key, paste
-the public key under `thor` in `secrets.nix`, then edit a secret:
+the public key under `thor` in `secrets/secrets.nix`, then edit a secret:
 
 ```sh
 sudo age-keygen -o /var/lib/agenix/age-key
 sudo age-keygen -y /var/lib/agenix/age-key
+cd secrets
 nix run github:ryantm/agenix -- -e mysecret.age
 ```
 
 Reference it from a host module:
-`age.secrets.mysecret.file = ../../mysecret.age;`
+`age.secrets.mysecret.file = ../../secrets/mysecret.age;`

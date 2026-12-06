@@ -161,16 +161,70 @@ as `ssh druce@ivaldi`, `ssh agent@ivaldi`, or `http://ivaldi:3773` from any
 tailnet device with MagicDNS. Pair the phone's T3 app over the tailnet with
 `t3 pair` in an agent session.
 
+## Home lab
+
+Caddy serves `*.home.druce.dev` on 443 behind an Authelia login, on the LAN
+and over the tailnet
+([ADR 12](adr/0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
+Before the first rebuild with it:
+
+1. In deSEC, create the domain `home.druce.dev` with the records
+   `@ A 192.168.1.5` and `* A 192.168.1.5`, and a token limited to that
+   domain.
+2. In Namecheap's Advanced DNS for `druce.dev`, add NS records for host
+   `home` pointing to `ns1.desec.io` and `ns2.desec.org`.
+3. Set up agenix (below), then create the two secrets from Thor:
+
+   ```sh
+   cd secrets
+   nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e desec.age
+   # DESEC_TOKEN=<token>
+   nix run nixpkgs#authelia -- crypto hash generate argon2
+   nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e authelia-users.age
+   ```
+
+   `authelia-users.age` holds one entry per person; each person generates
+   their own digest:
+
+   ```yaml
+   users:
+     druce:
+       displayname: Druce
+       password: "<argon2 digest>"
+       email: contact@druce.dev
+     <wife>:
+       displayname: <Name>
+       password: "<argon2 digest>"
+       email: <email>
+   ```
+
+After the rebuild, approve the `192.168.1.5/32` route for Ivaldi in the
+Tailscale admin console. Open `https://home.druce.dev`, log in, and register
+a passkey or TOTP; the verification code is in
+`/var/lib/authelia-main/notifications.txt` (`sudo cat`).
+
+Home Assistant runs at `https://ha.home.druce.dev` with its own login, not
+Authelia's, so the companion app works. Finish onboarding there, create an
+account for each person, and enable multi-factor authentication in each
+profile.
+
+To add a service, give it its own module under `modules/nixos/ivaldi/`, like
+`homepage.nix`: run it on a local port and add a Caddy virtual host with
+`useACMEHost = "home.druce.dev"` and `import authelia` before
+`reverse_proxy`.
+
 ## Secrets
 
-Agenix is optional until you add a secret. Generate the key, paste the public
-key under `ivaldi` in `secrets.nix`, then edit a secret:
+Secrets live in `secrets/`, encrypted to Ivaldi's age key and druce's Thor SSH
+key. Generate the key, paste the public key under `ivaldi` in
+`secrets/secrets.nix`, then edit a secret from that directory:
 
 ```sh
 sudo age-keygen -o /var/lib/agenix/age-key
 sudo age-keygen -y /var/lib/agenix/age-key
-nix run github:ryantm/agenix -- -e mysecret.age
+cd secrets
+nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e mysecret.age
 ```
 
 Reference it from a host module:
-`age.secrets.mysecret.file = ../../mysecret.age;`
+`age.secrets.mysecret.file = ../../secrets/mysecret.age;`

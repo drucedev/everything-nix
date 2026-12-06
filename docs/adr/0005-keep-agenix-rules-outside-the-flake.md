@@ -6,7 +6,8 @@ Status: Accepted
 
 ## Decision
 
-- `secrets.nix` lists which host keys can decrypt each secret. Only the
-  `agenix` CLI reads it; the flake never imports it.
+- `secrets/secrets.nix` lists which keys can decrypt each secret. Only the
+  `agenix` CLI reads it, run from `secrets/`; the flake never imports it.
+- Encrypted `*.age` files live next to it in `secrets/`.
 - Hosts read their identity from `/var/lib/agenix/age-key`. Key generation
   steps live in `docs/<host>.md`.

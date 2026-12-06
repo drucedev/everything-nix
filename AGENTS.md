@@ -64,8 +64,8 @@ Add `modules/<class>/<name>.nix` with its `deferredModule` option and host
 identity; the base is composed only in `hosts.nix`. For NixOS, add
 `hardware.nix` and `disk.nix` (TODO device placeholder) under
 `modules/nixos/<name>/`. Wire it in `hosts.nix` by copying the matching
-composition block, and add an agenix identity and TODO key to `secrets.nix`
-when needed.
+composition block, and add an agenix identity and TODO key to
+`secrets/secrets.nix` when needed.
 
 ## Agent skills
 
