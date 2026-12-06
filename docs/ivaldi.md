@@ -108,17 +108,16 @@ server runtime that `t3 service install` pins under `~/.t3`.
 
 T3 and every agent it starts run as the unprivileged `agent` user
 ([ADR 7](adr/0007-run-t3-code-as-an-unprivileged-user-on-ivaldi.md)), never as
-`druce`. `agent` has no SSH login. Open a full login session for it from
-druce's SSH session. `systemctl --user` needs that session, which
-`sudo -u agent` does not provide:
+`druce`. Log in as `agent` directly from Thor; the SSH session is a full
+login session, so `systemctl --user` works:
 
 ```sh
-sudo machinectl shell agent@
+ssh agent@ivaldi.lan
 ```
 
 The lingering user service keeps running after logout and starts at boot.
-Druce can read and write `/home/agent` through the `agent` group, but avoid
-running `git`, `direnv`, or builds as druce inside agent checkouts.
+Do agent work in that session. Druce cannot read `/home/agent`, and `agent`
+cannot use `sudo`.
 TCP `3773` is open for LAN pairing only; T3 Connect does not need it, so keep it
 unforwarded on the router.
 

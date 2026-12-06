@@ -15,13 +15,17 @@ password would stand between them and root.
 
 - The `agent` user (UID pinned to 1001) owns T3 Code's lingering user service,
   `~/.t3`, the provider logins, and the project checkouts. It is not in
-  `wheel`, has no SSH login, and cannot write outside its home, `/tmp`, and
-  the Nix daemon, which it uses as an untrusted user so projects can use
-  devShells and direnv.
-- Druce joins the `agent` group. Agent's home is mode 770 and the
-  `t3code.service` drop-in sets `UMask=0007`, so files T3 creates are
-  writable by druce; credential files CLIs create as mode 600 stay private.
-- The drop-in sets `NoNewPrivileges` and pins `T3CODE_PORT=3773`;
+  `wheel` and cannot write outside its home, `/tmp`, and the Nix daemon,
+  which it uses as an untrusted user so projects can use devShells and
+  direnv.
+- Agent accepts SSH logins with Thor's key, which gives the full login
+  session `systemctl --user` needs. Without sudo, the login grants nothing
+  that key does not already reach through `druce`.
+- Druce and agent share no group and agent's home stays private. Agent work
+  happens in agent's own session, so druce never touches files agents
+  control.
+- The `t3code.service` drop-in sets `NoNewPrivileges` and pins
+  `T3CODE_PORT=3773`;
   `~/.t3/service.env` can still override the port.
 - The flake declares the memory protection `t3 service protect` would write
   through `sudo`; the per-user units name UID 1001.
@@ -40,9 +44,9 @@ password would stand between them and root.
 ## Consequences
 
 - Agents share the host network and can read world-readable files.
-- Git, direnv, and build tools read configuration from the repository, so
-  running them as druce in an agent checkout runs code agents control. Inspect
-  those checkouts as `agent` or review changes first, and do not add them to
-  druce's `safe.directory`.
+- Druce's dotfiles and `sudo` path stay out of agents' reach, so a rebuild
+  as druce cannot be hijacked from an agent session.
+- Agent's shell configuration is agent-controlled; do not run `sudo` or type
+  secrets meant for druce in an agent session.
 - Agents push with their own `gh` login, a fine-grained token limited to the
   repositories they need.

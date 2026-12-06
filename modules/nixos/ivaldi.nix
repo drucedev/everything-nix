@@ -11,6 +11,9 @@
 
   config.nixos.ivaldi =
     { pkgs, ... }:
+    let
+      thorKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPH75Me4yVpJkd6cB1LLGibTID5yHMLtPvCM9qgGtpM7 druce@thor";
+    in
     {
       networking.hostName = "Ivaldi";
       system.stateVersion = "26.05";
@@ -32,12 +35,7 @@
       time.timeZone = "Europe/Berlin";
       i18n.defaultLocale = "en_US.UTF-8";
 
-      users.users.druce = {
-        extraGroups = [ "agent" ];
-        openssh.authorizedKeys.keys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPH75Me4yVpJkd6cB1LLGibTID5yHMLtPvCM9qgGtpM7 druce@thor"
-        ];
-      };
+      users.users.druce.openssh.authorizedKeys.keys = [ thorKey ];
 
       users.groups.agent = { };
       users.users.agent = {
@@ -45,9 +43,9 @@
         uid = 1001;
         description = "T3 Code and coding agents";
         group = "agent";
-        homeMode = "770";
         linger = true;
         shell = pkgs.bashInteractive;
+        openssh.authorizedKeys.keys = [ thorKey ];
       };
 
       services.openssh = {
@@ -56,7 +54,10 @@
           PasswordAuthentication = false;
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "no";
-          AllowUsers = [ "druce" ];
+          AllowUsers = [
+            "druce"
+            "agent"
+          ];
           MaxAuthTries = 3;
           LoginGraceTime = 30;
         };
@@ -117,7 +118,6 @@
         serviceConfig = {
           Environment = [ "T3CODE_PORT=3773" ];
           NoNewPrivileges = true;
-          UMask = "0007";
           OOMScoreAdjust = -900;
         };
       };
