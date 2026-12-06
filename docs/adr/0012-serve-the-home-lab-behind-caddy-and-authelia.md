@@ -36,7 +36,9 @@ tailnet, but not from the internet.
   user.
 - `unifi.home.druce.dev` proxies the UniFi gateway at `192.168.1.1` behind
   Authelia. Caddy skips verifying the gateway's self-signed certificate; the
-  hop stays on the LAN.
+  hop stays on the LAN. Caddy passes the client's `Host` and speaks HTTP/1.1
+  to the gateway, because since Caddy 2.11 an HTTPS upstream otherwise gets
+  its own address as `Host` and UniFi OS rejects the WebSocket upgrades.
 
 ## Consequences
 
