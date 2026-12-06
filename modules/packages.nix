@@ -96,7 +96,6 @@ let
       xwayland-satellite
       xdg-user-dirs
       nautilus
-      fuzzel
       quickshell
       swaylock
       wl-clipboard
