@@ -35,9 +35,10 @@ password would stand between them and root.
   only on its own PATH.
 - T3's headless Chrome is not a Nix binary and `t3 browser setup` uses apt;
   nix-ld supplies its libraries.
-- TCP 3773 and SSH are open only on the wired LAN interface `enp1s0`. 3773 is
-  for LAN pairing only; T3 Connect is outbound. Do not forward the port: a
-  pairing code is the only LAN authentication.
+- TCP 3773 and SSH are open only on the wired LAN interface `enp1s0` and the
+  tailnet ([ADR 11](0011-reach-hosts-over-tailscale.md)); T3 Connect is
+  outbound. Do not forward the port: a pairing code is the only
+  authentication.
 - A dedicated user was chosen over a NixOS container or microVM: it keeps
   T3's own service management and needs no port forwarding or separate store.
 

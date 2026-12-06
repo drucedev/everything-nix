@@ -1,0 +1,28 @@
+# 11. Reach Thor and Ivaldi over Tailscale
+
+Date: 2026-12-06
+
+Status: Accepted
+
+## Context
+
+Thor and Ivaldi are reachable only from the home LAN. The phone needs SSH and
+T3 Code on both from anywhere, without forwarding ports on the router.
+
+## Decision
+
+- Both hosts run `tailscaled` from `nixos.base`. `openFirewall` opens its UDP
+  port for direct connections; everything else stays closed on the WAN side.
+- The tailnet interface opens TCP 3773 on both hosts and TCP 22 on Ivaldi.
+  Thor runs no SSH server.
+- Each host joins the tailnet once by hand with `sudo tailscale up`; the node
+  key lives in `/var/lib/tailscale`, outside the flake. Key expiry is disabled
+  for both hosts in the admin console, so they stay reachable while away.
+- OpenSSH stays the SSH server; Tailscale SSH is not enabled.
+
+## Consequences
+
+- T3's pairing code is the only authentication on 3773, so every tailnet
+  device can try to pair. Keep the tailnet to your own devices, or restrict
+  3773 with a tailnet ACL before sharing nodes or inviting users.
+- A reinstall needs another `tailscale up` and removal of the old node.

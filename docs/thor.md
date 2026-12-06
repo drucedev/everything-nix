@@ -63,6 +63,20 @@ The port is open on every Wi-Fi network Thor joins, so keep T3's
 authentication on. No router forwarding is needed. If another process holds
 `3773`, T3 fails to bind instead of picking another port.
 
+## Tailscale
+
+Thor joins the tailnet so the phone reaches its T3 from anywhere
+([ADR 11](adr/0011-reach-hosts-over-tailscale.md)); `3773` is open on
+`tailscale0` too. After the first rebuild with Tailscale, run once and open
+the printed URL:
+
+```sh
+sudo tailscale up
+```
+
+In the Tailscale admin console, disable key expiry for Thor. The phone then
+reaches T3 at `http://thor:3773` with MagicDNS.
+
 ## Quickshell
 
 Thor installs Quickshell but does not autostart it. Its config lives in the

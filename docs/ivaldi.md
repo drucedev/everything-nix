@@ -146,6 +146,21 @@ browser tab names a missing library, add it to `programs.nix-ld.libraries` and
 rebuild. Keep the browser sandbox on unless it is itself the blocker
 (`T3CODE_SERVER_BROWSER_SANDBOX=0`).
 
+## Tailscale
+
+Ivaldi joins the tailnet for SSH and T3 from anywhere
+([ADR 11](adr/0011-reach-hosts-over-tailscale.md)). After the first rebuild
+with Tailscale, log in once as druce and open the printed URL:
+
+```sh
+sudo tailscale up
+```
+
+In the Tailscale admin console, disable key expiry for Ivaldi. Then reach it
+as `ssh druce@ivaldi`, `ssh agent@ivaldi`, or `http://ivaldi:3773` from any
+tailnet device with MagicDNS. Pair the phone's T3 app over the tailnet with
+`t3 pair` in an agent session.
+
 ## Secrets
 
 Agenix is optional until you add a secret. Generate the key, paste the public

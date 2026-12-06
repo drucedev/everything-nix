@@ -99,6 +99,7 @@
         22
         3773
       ];
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
       systemd.user.extraConfig = ''
         DefaultEnvironment=PATH=/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin NIX_LD=/run/current-system/sw/share/nix-ld/lib/ld.so NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib
