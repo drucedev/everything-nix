@@ -43,6 +43,31 @@ sudo sh -c 'umask 077; nix key generate-secret --key-name thor-1 > /etc/nix/thor
 sudo sh -c 'nix key convert-secret-to-public < /etc/nix/thor-signing-key'
 ```
 
+## Agent Kit token
+
+The flake pins the private `drucedev/agent-kit`, and Nix fetches `github:`
+inputs only with a token from its own configuration. Create a fine-grained GitHub token with read-only Contents access to that
+repository alone, then store it where Nix reads it:
+
+```sh
+read -rs token
+printf 'access-tokens = github.com=%s\n' "$token" |
+  sudo install -m 0400 -o druce -g root /dev/stdin /etc/nix/access-tokens.conf
+unset token
+```
+
+The first rebuild after adding the include passes the token by hand, because
+the running `nix.conf` does not include the file yet:
+
+```sh
+sudo nixos-rebuild switch --flake .#Thor \
+  --option access-tokens "$(sed -n 's/^access-tokens = //p' /etc/nix/access-tokens.conf)"
+```
+
+Add the same token as the repository secret `AGENT_KIT_TOKEN` for CI. After
+each rebuild that changes `agentik`, run `agentik update`; the first time, run
+`agentik install`.
+
 ## Rebuild and update
 
 ```sh

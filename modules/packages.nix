@@ -51,6 +51,7 @@ let
       ai.claude-code
       ai.codex
       ai.open-code-review
+      inputs.agent-kit.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
   ivaldiAgentPackages =

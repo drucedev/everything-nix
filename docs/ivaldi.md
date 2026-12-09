@@ -2,7 +2,7 @@
 
 Headless NixOS home server, x86_64-linux: UEFI, GPT with an ESP, systemd-boot.
 It carries the shared CLI baseline plus `tmux`, `age`, Pi, Claude Code, Open
-Code Review (`ocr`), and the T3 Code server (`t3`) with its provider CLIs.
+Code Review (`ocr`), Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs.
 
 ## Before the installer
 
@@ -130,6 +130,7 @@ codex login
 agent login            # Cursor (binary: cursor-agent)
 gh auth login          # fine-grained token, so agents can open pull requests
 pi                     # then /login, for Pi as a provider
+agentik install -a     # Agent Kit; rerun `agentik update` after rebuilds
 
 t3 up --lan            # LAN access; installs the service
 t3 pair                # pair Thor's app or the phone at http://ivaldi.lan:3773

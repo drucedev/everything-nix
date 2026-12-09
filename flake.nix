@@ -17,6 +17,9 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    agent-kit.url = "github:drucedev/agent-kit/v0.1.3";
+    agent-kit.inputs.nixpkgs.follows = "nixpkgs-unstable";
+
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);

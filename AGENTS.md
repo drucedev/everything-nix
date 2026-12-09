@@ -34,6 +34,8 @@ shared options and never import one another.
 
 - `nixpkgs` (`nixos-26.05`): Ivaldi and per-system tools; agenix follows it.
 - `nixpkgs-unstable` (`nixos-unstable`): Thor and the dev shell.
+- `agent-kit` (private, pinned tag): `agentik`, on both hosts; fetching it
+  needs a GitHub token (`docs/thor.md`).
 
 ## Conventions
 
