@@ -80,7 +80,7 @@ Stow dotfiles from their separate repository: `stow -t ~ <package>`.
 ## Rebuild and update
 
 Rebuild from Thor's checkout. Thor builds and signs the system, then copies it
-over SSH. Thor's shell aliases pull first: `uu-ivaldi`, `uu-thor`, and `uu-all`
+over SSH. Thor's shell aliases pull first: `uu-ivaldi`, `uu-thor`, and `uu`
 for both. After a successful switch, each alias runs `agentik update` on its
 host (as `agent` on Ivaldi), then `needs-reboot`, which reports whether the
 kernel, initrd, or kernel modules changed since boot.
