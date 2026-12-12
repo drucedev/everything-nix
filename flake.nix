@@ -17,7 +17,7 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
-    agent-kit.url = "github:drucedev/agent-kit/v0.1.3";
+    agent-kit.url = "github:drucedev/agent-kit/main";
     agent-kit.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
   };
