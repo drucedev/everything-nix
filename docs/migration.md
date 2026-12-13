@@ -41,6 +41,17 @@ etc entries, activation script names and tmpfiles. Compare `sortedPackages`
 for membership including duplicate counts and `systemPackages` for order.
 Always evaluate both revisions with the same script.
 
+The owner confirmed both phase 2 rebuilds (`60075fe`). Use that revision
+as the comparison point for phase 3. Evaluate both revisions with the
+updated script, which also hashes the generated Zsh configuration.
+
+- Thor: preserve the combined inventory but move 35 packages to Druce's
+  profile. Root no longer finds those tools on its default path. Only
+  Druce's interactive Zsh gets the rebuild aliases.
+- Ivaldi: keep the shell tools, development tools and agent runtime on
+  the system path for all accounts. Remove only Cliamp and Proton Pass CLI.
+  No new user profile or Zsh changes are expected.
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.

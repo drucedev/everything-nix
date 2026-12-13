@@ -4,10 +4,15 @@ Start with [host.nix](../modules/machines/thor/host.nix) for machine defaults.
 Thor selects the [workstation profile](../modules/profiles/workstation.nix)
 and [features](../modules/features/) for Niri, the greeter, NVIDIA,
 development and T3 access. The output name and Wi-Fi interface stay in
-`host.nix`. Rebuild aliases live in
-[rebuild.nix](../modules/machines/thor/rebuild.nix).
-See [shared NixOS settings](../modules/platforms/nixos/) and
-[package selections](../modules/packages.nix) for inherited configuration.
+`host.nix`. See [shared NixOS settings](../modules/platforms/nixos/) and
+[package definitions](../modules/packages.nix).
+
+Thor selects [Druce's environments](../modules/users/druce/) for CLI,
+desktop, development, agents and interactive Zsh rebuild aliases. Personal
+programs such as Ghostty, Zed, Pi and T3 Code come from
+`/etc/profiles/per-user/druce`. Niri session helpers stay system-wide.
+After switching from system-wide packages, log out and back in to refresh
+the desktop and shell search paths.
 
 NixOS desktop, x86_64-linux. From the NixOS minimal installer (UEFI boot, flakes
 enabled):

@@ -1,8 +1,8 @@
 { lib, ... }:
 {
   options.users = lib.mkOption {
-    type = lib.types.attrsOf lib.types.deferredModule;
+    type = lib.types.attrsOf (lib.types.attrsOf lib.types.deferredModule);
     default = { };
-    description = "Per-user modules keyed by username, imported per host.";
+    description = "Account and optional environment modules keyed by username and selection.";
   };
 }

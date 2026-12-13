@@ -33,9 +33,11 @@ shared options and never import one another.
 - Host modules are functions so the system constructor injects `pkgs`;
   flake-parts provides no `pkgs` at module top level.
 - disko and agenix join every NixOS eval through `config.nixos.modules`.
-- Shared users live in `modules/users/<name>.nix`, host-only users in the host
-  module. Dotfiles live in a separate GNU stow repository; keep home-manager
-  out.
+- Shared users live in `modules/users/<name>/`. Compose the account in
+  `hosts.nix` and select personal environments in each machine's `host.nix`.
+  Keep host-only users in the machine. Define package sets and overrides in
+  `modules/packages.nix`; resolve them with the host's `pkgs`.
+- Dotfiles still live in a separate GNU Stow repository; keep Home Manager out.
 
 ## Inputs
 

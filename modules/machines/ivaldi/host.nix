@@ -4,6 +4,9 @@
   ...
 }:
 
+let
+  packages = config.packageSets;
+in
 {
   options.nixos.ivaldi = lib.mkOption {
     type = lib.types.deferredModule;
@@ -14,10 +17,16 @@
     config.nixos.features.development
     config.nixos.features.t3codeAccess
     (
-      { ... }:
+      { pkgs, ... }:
       {
         networking.hostName = "Ivaldi";
         system.stateVersion = "26.05";
+
+        environment.systemPackages =
+          packages.essentials pkgs
+          ++ packages.shell pkgs
+          ++ packages.development pkgs
+          ++ packages.serverAgents pkgs;
 
         fleet.t3codeAccess.lanInterface = "enp1s0";
 

@@ -4,6 +4,9 @@
   ...
 }:
 
+let
+  packages = config.packageSets;
+in
 {
   options.nixos.thor = lib.mkOption {
     type = lib.types.deferredModule;
@@ -17,11 +20,18 @@
     config.nixos.features.nvidia
     config.nixos.features.development
     config.nixos.features.t3codeAccess
+    config.users.druce.cli
+    config.users.druce.desktop
+    config.users.druce.development
+    config.users.druce.agents
+    config.users.druce.rebuild
     (
       { config, pkgs, ... }:
       {
         networking.hostName = "Thor";
         system.stateVersion = "26.05";
+
+        environment.systemPackages = packages.essentials pkgs;
 
         fleet.niriGreeter.output = "DP-5";
         fleet.t3codeAccess.lanInterface = "wlo1";

@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  config.users.druce =
+  config.users.druce.account =
     { pkgs, ... }:
     {
       users.users.druce = {

@@ -1,34 +1,6 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 
 let
-  sharedCli =
-    pkgs: with pkgs; [
-      bat
-      lsd
-      fd
-      ripgrep
-      fzf
-      curl
-      ffmpeg
-      tree-sitter
-      gcc
-      zoxide
-      fastfetch
-      proton-pass-cli
-      cliamp
-      stow
-      starship
-      mise
-      python3
-      nodejs_24
-      gnumake
-      jq
-      gh
-      git
-      btop
-      neovim
-    ];
-
   t3code =
     pkgs:
     let
@@ -54,22 +26,6 @@ let
       inputs.agent-kit.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
-  ivaldiAgentPackages =
-    pkgs:
-    agentTools pkgs
-    ++ [
-      (t3code pkgs)
-      pkgs.age
-      pkgs.tmux
-      pkgs.unzip
-    ];
-
-  druceApps =
-    pkgs: with pkgs; [
-      zed-editor
-      ghostty
-    ];
-
   discord =
     pkgs:
     pkgs.discord.override {
@@ -85,41 +41,91 @@ let
       });
     };
 
-  thorExtraPackages =
-    pkgs:
-    let
-      ai = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-    in
-    with pkgs;
-    [
-      brave
-      (discord pkgs)
-      xwayland-satellite
-      xdg-user-dirs
-      nautilus
-      quickshell
-      swaylock
-      wl-clipboard
-      awww
-      vintagestory
-      ai.grok-bot
-      ai.beads
-      ai.beads-viewer
-      (t3code pkgs).desktop
-    ]
-    ++ agentTools pkgs;
-
 in
 {
-  config.nixos.thor =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = sharedCli pkgs ++ druceApps pkgs ++ thorExtraPackages pkgs;
-    };
+  options.packageSets = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.functionTo (lib.types.listOf lib.types.package));
+    description = "Package groups resolved with the consuming host's pkgs.";
+  };
 
-  config.nixos.ivaldi =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = sharedCli pkgs ++ ivaldiAgentPackages pkgs;
-    };
+  config.packageSets = {
+    essentials =
+      pkgs: with pkgs; [
+        curl
+        git
+        jq
+      ];
+
+    shell =
+      pkgs: with pkgs; [
+        bat
+        lsd
+        fzf
+        zoxide
+        fastfetch
+        stow
+        starship
+        btop
+        neovim
+      ];
+
+    development =
+      pkgs: with pkgs; [
+        fd
+        ripgrep
+        ffmpeg
+        tree-sitter
+        gcc
+        mise
+        python3
+        nodejs_24
+        gnumake
+        gh
+      ];
+
+    niriSession =
+      pkgs: with pkgs; [
+        xwayland-satellite
+        xdg-user-dirs
+        nautilus
+        quickshell
+        swaylock
+        wl-clipboard
+        awww
+      ];
+
+    desktop =
+      pkgs: with pkgs; [
+        zed-editor
+        ghostty
+        proton-pass-cli
+        cliamp
+        brave
+        (discord pkgs)
+        vintagestory
+      ];
+
+    desktopAgents =
+      pkgs:
+      let
+        ai = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+      in
+      agentTools pkgs
+      ++ [
+        ai.grok-bot
+        ai.beads
+        ai.beads-viewer
+        (t3code pkgs).desktop
+      ];
+
+    serverAgents =
+      pkgs:
+      agentTools pkgs
+      ++ [
+        (t3code pkgs)
+        pkgs.age
+        pkgs.tmux
+        pkgs.unzip
+      ];
+  };
 }

@@ -7,11 +7,15 @@ workstation profile.
 The [machine directory](../modules/machines/ivaldi/) also holds
 access, agent runtime, resource limits and home-lab services.
 See [shared NixOS settings](../modules/platforms/nixos/) and
-[package selections](../modules/packages.nix) for inherited configuration.
+[package definitions](../modules/packages.nix).
 
 Headless NixOS home server, x86_64-linux: UEFI, GPT with an ESP, systemd-boot.
-It carries the shared CLI baseline plus `tmux`, `age`, Pi, Claude Code, Open
-Code Review (`ocr`), Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs.
+Ivaldi installs the shell tools system-wide so Druce, root and the agent
+can all use bat, lsd, fzf, zoxide, fastfetch, Stow, Starship, btop and
+Neovim. No Cliamp, Proton Pass CLI or Zed is selected.
+Development tools, `tmux`, `age`, Pi, Claude Code, Open Code Review (`ocr`),
+Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs
+stay system-wide for the agent service and SSH sessions.
 
 ## Before the installer
 

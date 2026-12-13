@@ -20,6 +20,7 @@ let
         && c.programs.${name}.enable == true
       ) (attrNames h.options.programs);
       etc = attrNames c.environment.etc;
+      zshrcHash = builtins.hashString "sha256" c.environment.etc.zshrc.text;
       activationScripts = attrNames c.system.activationScripts;
       tmpfiles = c.systemd.tmpfiles.rules;
       ssh = c.services.openssh.settings;

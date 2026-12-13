@@ -29,7 +29,7 @@
         imports = [
           config.nixos.base
           config.nixos.thor
-          config.users.druce
+          config.users.druce.account
         ];
       }
     ];
@@ -42,7 +42,7 @@
         imports = [
           config.nixos.base
           config.nixos.ivaldi
-          config.users.druce
+          config.users.druce.account
         ];
       }
     ];
