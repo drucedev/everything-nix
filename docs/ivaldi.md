@@ -1,5 +1,11 @@
 # Install Ivaldi
 
+Start with [host.nix](../modules/machines/ivaldi/host.nix) for machine defaults.
+The [machine directory](../modules/machines/ivaldi/) also holds
+access, agent runtime, resource limits and home-lab services.
+See [shared NixOS settings](../modules/platforms/nixos/) and
+[package selections](../modules/packages.nix) for inherited configuration.
+
 Headless NixOS home server, x86_64-linux: UEFI, GPT with an ESP, systemd-boot.
 It carries the shared CLI baseline plus `tmux`, `age`, Pi, Claude Code, Open
 Code Review (`ocr`), Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs.
@@ -20,7 +26,7 @@ Code Review (`ocr`), Agent Kit's `agentik`, and the T3 Code server (`t3`) with i
    mapping `ivaldi.lan` to it. SSH and T3 listen only on the wired interface,
    `enp1s0`.
 
-3. SSH is key-only, with Thor's key already in `modules/nixos/ivaldi.nix`. Add
+3. SSH is key-only, with Thor's key already in `modules/machines/ivaldi/access.nix`. Add
    any other public key to `users.users.druce.openssh.authorizedKeys.keys`
    there. The console password still works, including for `sudo`.
 
@@ -42,7 +48,7 @@ ssh -o HostKeyAlias=ivaldi-installer nixos@<ivaldi-ip> \
   'lsblk -o NAME,PATH,SIZE,TYPE,MODEL,SERIAL,FSTYPE; ls -l /dev/disk/by-id'
 ```
 
-If the disk changed, set `device` in `modules/nixos/ivaldi/disk.nix` to the
+If the disk changed, set `device` in `modules/machines/ivaldi/disk.nix` to the
 whole-disk `/dev/disk/by-id` entry, never a `-partN` one, then confirm:
 
 ```sh
@@ -54,7 +60,7 @@ It builds on Thor and copies the closure, so nothing compiles on Ivaldi. Skip
 the reboot phase to set `druce`'s password first:
 
 ```sh
-# WARNING: erases the disk configured in modules/nixos/ivaldi/disk.nix
+# WARNING: erases the disk configured in modules/machines/ivaldi/disk.nix
 # (512M ESP, 4G swap, ext4 root).
 nix run github:nix-community/nixos-anywhere -- \
   --flake .#Ivaldi --build-on local --phases disko,install \
@@ -68,7 +74,7 @@ ssh -o HostKeyAlias=ivaldi-installer nixos@<ivaldi-ip> \
   'sudo umount -R /mnt && sudo reboot'
 ```
 
-Merge `/tmp/ivaldi-hardware.nix` into `modules/nixos/ivaldi/hardware.nix`
+Merge `/tmp/ivaldi-hardware.nix` into `modules/machines/ivaldi/hardware.nix`
 when it differs, and commit. The root password stays unset; `sudo` covers it.
 
 ## First boot
@@ -143,8 +149,9 @@ With T3 Connect, sign in to the same account on the phone or Thor's desktop app
 and choose the Ivaldi environment.
 
 T3's headless Chrome runs through nix-ld instead of `t3 browser setup`. If a
-browser tab names a missing library, add it to `programs.nix-ld.libraries` and
-rebuild. Keep the browser sandbox on unless it is itself the blocker
+browser tab names a missing library, add it to `programs.nix-ld.libraries`
+in `modules/machines/ivaldi/agent.nix` and rebuild.
+Keep the browser sandbox on unless it is itself the blocker
 (`T3CODE_SERVER_BROWSER_SANDBOX=0`).
 
 ## Tailscale
@@ -209,7 +216,7 @@ Authelia's, so the companion app works. Finish onboarding there, create an
 account for each person, and enable multi-factor authentication in each
 profile.
 
-To add a service, give it its own module under `modules/nixos/ivaldi/`, like
+To add a service, give it its own module under `modules/machines/ivaldi/services/`, like
 `homepage.nix`: run it on a local port and add a Caddy virtual host with
 `useACMEHost = "home.druce.dev"` and `import authelia` before
 `reverse_proxy`.
@@ -227,5 +234,5 @@ cd secrets
 nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e mysecret.age
 ```
 
-Reference it from a host module:
-`age.secrets.mysecret.file = ../../secrets/mysecret.age;`
+Reference it from `modules/machines/ivaldi/agenix.nix`:
+`age.secrets.mysecret.file = ../../../secrets/mysecret.age;`

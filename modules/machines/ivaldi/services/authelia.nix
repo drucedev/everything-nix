@@ -13,7 +13,7 @@
     in
     {
       age.secrets.authelia-users = {
-        file = ../../../secrets/authelia-users.age;
+        file = ../../../../secrets/authelia-users.age;
         owner = config.services.authelia.instances.main.user;
       };
 

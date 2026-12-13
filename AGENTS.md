@@ -23,6 +23,8 @@ shared options and never import one another.
 - `modules/hosts.nix` alone calls `nixosSystem`, composing the
   `deferredModule`s `<class>.base`, `<class>.<host>`, and the user modules.
   Never pass `specialArgs`.
+- Machine settings live in `modules/machines/<host>/`, shared NixOS defaults
+  in `modules/platforms/nixos/`, and per-system tooling in `modules/flake/`.
 - Host modules are functions so the system constructor injects `pkgs`;
   flake-parts provides no `pkgs` at module top level.
 - disko and agenix join every NixOS eval through `config.nixos.modules`.
@@ -62,10 +64,10 @@ devShells, checks, and the formatter.
 
 ## Adding a host
 
-Add `modules/<class>/<name>.nix` with its `deferredModule` option and host
+Add `modules/machines/<name>/host.nix` with its `deferredModule` option and host
 identity; the base is composed only in `hosts.nix`. For NixOS, add
 `hardware.nix` and `disk.nix` (TODO device placeholder) under
-`modules/nixos/<name>/`. Wire it in `hosts.nix` by copying the matching
+`modules/machines/<name>/`. Wire it in `hosts.nix` by copying the matching
 composition block, and add an agenix identity and TODO key to
 `secrets/secrets.nix` when needed.
 

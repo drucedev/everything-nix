@@ -11,7 +11,7 @@
         tailscale0.allowedTCPPorts = [ 443 ];
       };
 
-      age.secrets.desec.file = ../../../secrets/desec.age;
+      age.secrets.desec.file = ../../../../secrets/desec.age;
 
       security.acme = {
         acceptTerms = true;

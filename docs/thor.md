@@ -1,5 +1,11 @@
 # Install Thor
 
+Start with [host.nix](../modules/machines/thor/host.nix) for machine defaults.
+The [machine directory](../modules/machines/thor/) also holds
+desktop, greeter, graphics and development settings.
+See [shared NixOS settings](../modules/platforms/nixos/) and
+[package selections](../modules/packages.nix) for inherited configuration.
+
 NixOS desktop, x86_64-linux. From the NixOS minimal installer (UEFI boot, flakes
 enabled):
 
@@ -12,7 +18,7 @@ cd /tmp/everything-nix
 lsblk -o NAME,PATH,SIZE,TYPE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
 readlink -f /dev/disk/by-id/nvme-KINGSTON_SKC3000D2048G_50026B768629E5B7
 
-# WARNING: erases the disk configured in modules/nixos/thor/disk.nix.
+# WARNING: erases the disk configured in modules/machines/thor/disk.nix.
 sudo nix run github:nix-community/disko#disko -- \
   --mode destroy,format,mount \
   --flake .#Thor
@@ -36,7 +42,7 @@ git clone <repo-url> "$HOME/everything-nix"
 
 Thor signs its builds so Ivaldi accepts them. Before the first rebuild that
 includes `nix.settings.secret-key-files`, create the root-only key and put its
-public half in `modules/nixos/ivaldi.nix`:
+public half in `modules/machines/ivaldi/host.nix`:
 
 ```sh
 sudo sh -c 'umask 077; nix key generate-secret --key-name thor-1 > /etc/nix/thor-signing-key'
@@ -121,5 +127,5 @@ cd secrets
 nix run github:ryantm/agenix -- -e mysecret.age
 ```
 
-Reference it from a host module:
-`age.secrets.mysecret.file = ../../secrets/mysecret.age;`
+Reference it from `modules/machines/thor/agenix.nix`:
+`age.secrets.mysecret.file = ../../../secrets/mysecret.age;`
