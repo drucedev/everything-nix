@@ -1,0 +1,10 @@
+theme = "catppuccin"
+
+repeat = "Off"
+eq_preset = "Rock"
+eq = [5, 4, 2, -1, -2, 2, 4, 5, 5, 5]
+visualizer = "ClassicPeak"
+
+[ytmusic]
+enabled      = true
+cookies_from = "brave"

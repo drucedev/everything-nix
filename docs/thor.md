@@ -40,7 +40,7 @@ sudo reboot
 ```
 
 After first boot, clone a persistent checkout to rebuild from, then stow
-dotfiles from their separate repository (`stow -t ~ <package>`):
+dotfiles from their separate repository (`stow --no-folding -t ~ <package>`):
 
 ```sh
 git clone <repo-url> "$HOME/everything-nix"

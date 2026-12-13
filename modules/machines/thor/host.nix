@@ -20,6 +20,7 @@ in
     config.nixos.features.nvidia
     config.nixos.features.development
     config.nixos.features.t3codeAccess
+    config.users.druce.dotfiles
     config.users.druce.cli
     config.users.druce.desktop
     config.users.druce.development

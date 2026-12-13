@@ -1,7 +1,61 @@
 # System-managed home files
 
-Phase 4 introduces the installer but selects no accounts. Existing Stow
-links remain in place. Do not remove them to run the tests below.
+Phase 5a selects an empty manifest for Druce on Thor and Ivaldi. No files
+are selected for the agent. Existing Stow links remain in place. Do not
+unstow anything at this checkpoint.
+
+## Empty-manifest rollback point
+
+Before the first switch, run this as Druce on each host. Stop if it does
+not print `ready`. The installer rejects symlinked parent directories and
+an empty manifest retires links listed in an existing ownership record.
+
+```sh
+state="$HOME/.local/state/everything-nix"
+test ! -L "$HOME/.local" && test ! -L "$HOME/.local/state" &&
+  test ! -L "$state" && test ! -e "$state/ownership.json" &&
+  test ! -L "$state/ownership.json" && echo ready
+```
+
+After switching, check on each machine as Druce:
+
+```sh
+systemctl is-active fleet-dotfiles-druce.service
+readlink -f /run/current-system
+```
+
+An active unit with an empty manifest creates the private state directory
+but need not write an ownership file. Record the system path and Git
+revision. For one group, return to its preceding checkpoint. For a full
+exit, use the phase 5a commit with empty manifests. Neither restores Stow
+links or writable copies automatically.
+
+Avoid `nixgc` during migration: it retains only ten system generations.
+Ivaldi also garbage-collects generations older than seven days. If the
+generation is gone, rebuild from the corresponding Git revision and its
+locked inputs. Use a clean checkout of that revision, not a reset of
+your working tree. Keep ownership format version 1 throughout phase 5:
+an older installer rejects unknown versions rather than removing links.
+
+Before each handoff inspect parent directories for folded Stow links
+and compare the group's live sources with the import using
+`git -C ~/.dotfiles diff 08cdcd2 -- <paths>`. Record the revision used.
+
+## Imported files
+
+The 56 tracked native files in `dotfiles/` come from
+[drucedev/dotfiles at 08cdcd2](https://github.com/drucedev/dotfiles/tree/08cdcd2adeb9880813e05b051c235b2d0002f74d).
+The original checkout retains its history. The import is a snapshot, not
+a live mirror. Recheck changes there before handing off each group.
+
+- `zsh/bootstrap/` supplies the home-level entry point; `zsh/common/` and
+  the platform directory supply the XDG files.
+- `niri/outputs/thor.kdl` belongs only to Thor. Its eventual destination is
+  `.config/niri/cfg/display.kdl`.
+- `launchers/` mirrors Linux desktop entries and icons under `.local/share/`;
+  `darwin/` mirrors Mac helpers under `.local/`. Mac deployment is deferred.
+- The adapted `tests/zsh.sh` links just the shell files into a temporary
+  home and stubs Zinit and Nix garbage collection. It does not need Stow.
 
 ## Verify without switching
 
@@ -22,7 +76,7 @@ python3 -I -B tests/dotfiles.py -v
 ## Selecting files
 
 A user environment can contribute a list to the NixOS configuration. For
-example, after importing native files into the repository, a module under
+example, a module under
 `modules/users/druce/` could declare:
 
 ```nix

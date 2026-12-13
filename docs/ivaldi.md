@@ -89,7 +89,7 @@ when it differs, and commit. The root password stays unset; `sudo` covers it.
 
 Remove the USB, then `ssh druce@ivaldi.lan` from Thor.
 
-Stow dotfiles from their separate repository: `stow -t ~ <package>`.
+Stow dotfiles from their separate repository: `stow --no-folding -t ~ <package>`.
 
 ## Rebuild and update
 

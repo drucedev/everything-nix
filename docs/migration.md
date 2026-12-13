@@ -56,6 +56,12 @@ The owner confirmed both phase 3 rebuilds (`6a12879`). Phase 4 must match
 that evaluation exactly. Test [the installer](dotfiles.md) in disposable
 homes before selecting any real files.
 
+The owner confirmed both phase 4 rebuilds (`669f52c`). Phase 5a adds only
+the empty Druce service on each host. Confirm both units are active and
+record the Git rollback point before removing individual Stow links.
+See [rollback and preflight](dotfiles.md#empty-manifest-rollback-point);
+garbage collection can remove old system generations.
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.

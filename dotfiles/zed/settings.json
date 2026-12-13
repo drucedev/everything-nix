@@ -1,0 +1,71 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "disable_ai": true,
+  "auto_install_extensions": {
+    "catppuccin": true,
+    "catppuccin-icons": true,
+    "java": true,
+    "kotlin": true
+  },
+  "macos": {
+    "lsp": {
+      "jdtls": {
+        "settings": {
+          // Tooling JVM only; imported projects keep their declared Java target.
+          "java_home": "~/.sdkman/candidates/java/25.0.4-amzn"
+        }
+      }
+    }
+  },
+  "diff_view_style": "split",
+  "proxy": "",
+  "cli_default_open_behavior": "existing_window",
+  "project_panel": {
+    "dock": "right"
+  },
+  "outline_panel": {
+    "button": false,
+    "dock": "right"
+  },
+  "collaboration_panel": {
+    "button": false,
+    "dock": "right"
+  },
+  "git_panel": {
+    "button": false,
+    "dock": "right"
+  },
+  "terminal": {
+    "button": false,
+    "font_family": "JetBrainsMono Nerd Font"
+  },
+  "debugger": {
+    "button": true,
+    "dock": "bottom"
+  },
+  "title_bar": {
+    "show_sign_in": false,
+    "show_user_menu": false,
+    "show_user_picture": false,
+    "show_onboarding_banner": false
+  },
+  "autosave": "on_focus_change",
+  "icon_theme": "Catppuccin Mocha",
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "base_keymap": "Zed",
+  "vim_mode": true,
+  "ui_font_size": 16,
+  "buffer_font_family": "JetBrainsMono Nerd Font Mono",
+  "buffer_font_size": 18,
+  "theme": "Catppuccin Mocha"
+}

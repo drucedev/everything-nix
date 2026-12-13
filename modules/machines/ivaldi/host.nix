@@ -16,6 +16,7 @@ in
   config.nixos.ivaldi = lib.mkMerge [
     config.nixos.features.development
     config.nixos.features.t3codeAccess
+    config.users.druce.dotfiles
     (
       { pkgs, ... }:
       {

@@ -37,9 +37,10 @@ shared options and never import one another.
   `hosts.nix` and select personal environments in each machine's `host.nix`.
   Keep host-only users in the machine. Define package sets and overrides in
   `modules/packages.nix`; resolve them with the host's `pkgs`.
-- Stow owns existing dotfiles until cutover. The inactive installer lives in
+- Stow owns existing links until explicit handoff. Native sources live in
+  `dotfiles/`, outside automatic module discovery. The installer lives in
   `modules/dotfiles/` and `scripts/dotfiles.py`; fixtures are in `tests/`.
-  See `docs/dotfiles.md` before enabling any account. Keep Home Manager out.
+  See `docs/dotfiles.md` before selecting files. Keep Home Manager out.
 
 ## Inputs
 

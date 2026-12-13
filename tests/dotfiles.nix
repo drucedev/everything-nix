@@ -10,7 +10,7 @@ let
       extend =
         users:
         (host.extendModules {
-          modules = [ { fleet.dotfiles.users = users; } ];
+          modules = [ ({ lib, ... }: { fleet.dotfiles.users = lib.mkForce users; }) ];
         }).config;
       rejected =
         users: message: builtins.any (a: !a.assertion && a.message == message) (extend users).assertions;
@@ -26,6 +26,10 @@ let
       };
       service = valid.systemd.services.fleet-dotfiles-druce.serviceConfig;
     in
+    assert !(host.config.fleet.dotfiles.users ? agent);
+    assert !(host.config.systemd.services ? fleet-dotfiles-agent);
+    assert host.config.fleet.dotfiles.users == { druce = [ ]; };
+    assert host.config.systemd.services.fleet-dotfiles-druce.serviceConfig.User == "druce";
     assert overlaps "a" && overlaps "a/b";
     assert builtins.all unsafe [
       ""
