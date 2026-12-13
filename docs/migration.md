@@ -62,6 +62,11 @@ record the Git rollback point before removing individual Stow links.
 See [rollback and preflight](dotfiles.md#empty-manifest-rollback-point);
 garbage collection can remove old system generations.
 
+The owner confirmed both empty-manifest services active at `c7ca93b`.
+Phase 5b selects only Starship, Fastfetch and the btop theme on Thor, from
+the unchanged `08cdcd2` import. Ivaldi remains empty. See the
+[handoff instructions](dotfiles.md#phase-5b-thor-cli-files).
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.

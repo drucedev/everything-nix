@@ -21,6 +21,7 @@ in
     config.nixos.features.development
     config.nixos.features.t3codeAccess
     config.users.druce.dotfiles
+    config.users.druce.cliFiles
     config.users.druce.cli
     config.users.druce.desktop
     config.users.druce.development

@@ -5,8 +5,17 @@ let
     source = ./dotfiles.py;
   };
   check =
-    _: host:
+    name: host:
     let
+      actual = host.config.fleet.dotfiles.users;
+      expected = {
+        Ivaldi = [ ];
+        Thor = [
+          ".config/btop/themes/catppuccin_mocha.theme"
+          ".config/fastfetch/config.jsonc"
+          ".config/starship.toml"
+        ];
+      };
       extend =
         users:
         (host.extendModules {
@@ -28,7 +37,9 @@ let
     in
     assert !(host.config.fleet.dotfiles.users ? agent);
     assert !(host.config.systemd.services ? fleet-dotfiles-agent);
-    assert host.config.fleet.dotfiles.users == { druce = [ ]; };
+    assert builtins.attrNames actual == [ "druce" ];
+    assert builtins.sort builtins.lessThan (map (f: f.target) actual.druce) == expected.${name};
+    assert builtins.all (f: !f.writable && baseNameOf f.source == baseNameOf f.target) actual.druce;
     assert host.config.systemd.services.fleet-dotfiles-druce.serviceConfig.User == "druce";
     assert overlaps "a" && overlaps "a/b";
     assert builtins.all unsafe [

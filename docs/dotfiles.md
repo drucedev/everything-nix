@@ -1,8 +1,52 @@
 # System-managed home files
 
-Phase 5a selects an empty manifest for Druce on Thor and Ivaldi. No files
-are selected for the agent. Existing Stow links remain in place. Do not
-unstow anything at this checkpoint.
+Thor selects [CLI files](../modules/users/druce/cli-files.nix) for Druce.
+Ivaldi still has an empty manifest. No files are selected for the agent.
+File selections are independent of who owns the corresponding packages.
+
+## Phase 5b: Thor CLI files
+
+Only Starship, Fastfetch and the btop theme change hands. Keep the writable
+`btop.conf` and every other Stow link intact. Do not unstow a whole package
+or run Stow on `common` again during the migration.
+
+For an existing Thor installation, close btop and use this sequence as
+Druce from the repository root. Build first so a build or fetch failure
+leaves the links untouched. Keep the checkout unchanged and do not use
+`uu-thor` or `uu` here: those aliases pull before switching.
+
+```sh
+sudo nixos-rebuild build --flake .#Thor &&
+  bash scripts/handoff-cli.sh &&
+  sudo nixos-rebuild switch --flake .#Thor
+```
+
+The script compares all three live Stow sources with this checkout before
+moving the links to adjacent `.stow-5b` names. It leaves the original
+checkout untouched. Verify the service and compare each new link with its
+backup from Bash:
+
+```bash
+(
+  set -e
+  systemctl is-active fleet-dotfiles-druce.service
+  for f in starship.toml fastfetch/config.jsonc btop/themes/catppuccin_mocha.theme; do
+    link="$HOME/.config/$f"
+    [[ $(readlink "$link") == /nix/store/* ]] || exit 1
+    cmp "$link" "$link.stow-5b"
+  done
+  echo "CLI handoff verified"
+)
+```
+
+Keep backups until verification. If the script stops partway before
+switching, restore only the links already moved before retrying. If the
+switch started, first return to the empty-manifest generation at
+`c7ca93b`. Confirm the service is active and the ownership record is
+absent or has an empty `links` object. For each moved link, check that its
+original name is absent (including dangling symlinks), then restore it with
+`mv -nT "$link.stow-5b" "$link"` and verify its target with `readlink`.
+Never overwrite an intervening file.
 
 ## Empty-manifest rollback point
 

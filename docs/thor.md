@@ -39,11 +39,24 @@ sudo umount -R /mnt
 sudo reboot
 ```
 
-After first boot, clone a persistent checkout to rebuild from, then stow
-dotfiles from their separate repository (`stow --no-folding -t ~ <package>`):
+After first boot, clone a persistent checkout to rebuild from:
 
 ```sh
 git clone <repo-url> "$HOME/everything-nix"
+```
+
+On an existing installation, follow the
+[CLI handoff](dotfiles.md#phase-5b-thor-cli-files) before switching.
+
+On a **fresh install**, skip the handoff. Nix already manages three files.
+To install the remaining files at this checkpoint, run this from the
+original dotfiles checkout at `08cdcd2`. Inspect the dry run first, then
+repeat without `--simulate` if it shows no conflicts.
+
+```sh
+stow --simulate --verbose --no-folding -t "$HOME" \
+  --ignore='(^|/)starship\.toml$' --ignore='(^|/)fastfetch$' \
+  --ignore='(^|/)catppuccin_mocha\.theme$' common linux
 ```
 
 ## Signing key
