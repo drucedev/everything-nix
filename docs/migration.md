@@ -52,6 +52,10 @@ updated script, which also hashes the generated Zsh configuration.
   the system path for all accounts. Remove only Cliamp and Proton Pass CLI.
   No new user profile or Zsh changes are expected.
 
+The owner confirmed both phase 3 rebuilds (`6a12879`). Phase 4 must match
+that evaluation exactly. Test [the installer](dotfiles.md) in disposable
+homes before selecting any real files.
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.
@@ -66,9 +70,19 @@ actual links independently before migrating; its Stow setup is optional.
 | linux | 23 | Linux Zsh additions separately from Niri, Ghostty, swaylock, environment, desktop defaults, launchers and icons |
 | mac | 7 | Darwin Zsh additions, Rex and macOS helpers; defer deployment to Völund |
 
-Review writable files such as Neovim's lockfile and executable modes before
-cutover. Preserve the shell tests and original checkout. Never adopt existing
-links implicitly. See ADRs 0014 and 0015 for the target ownership rules.
+Phase 5 candidates to confirm before cutover:
+
+- Seed writable Neovim `lazy-lock.json`, btop `btop.conf` (save on exit),
+  Zed `settings.json`, GitHub CLI `config.yml`, `mimeapps.list` and
+  `user-dirs.dirs` if keeping application edits. Check Cliamp writes first.
+- Keep Niri's `cfg/display.kdl` specific to Thor. Preserve executable modes
+  for `awww-start`, the macOS helpers and Cliamp launcher.
+- Exclude Bilskirnir, agent-kit preferences and the Pi theme. Preserve the
+  shell tests and original checkout. Never adopt links implicitly.
+- Before unstowing writable files, compare each live file to its imported
+  source. Preserve any local edits and confirm the intended seed version.
+
+See ADRs 0014 and 0015 for the target ownership rules.
 
 ## Gates
 
