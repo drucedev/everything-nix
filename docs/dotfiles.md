@@ -1,11 +1,77 @@
 # System-managed home files
 
-Thor selects [CLI files](../modules/users/druce/cli-files.nix) and
-[Zsh files](../modules/users/druce/zsh-files.nix) for Druce.
+Thor selects [CLI](../modules/users/druce/cli-files.nix),
+[Zsh](../modules/users/druce/zsh-files.nix),
+[Neovim](../modules/users/druce/neovim-files.nix) and
+[desktop app](../modules/users/druce/desktop-app-files.nix) files for Druce.
 Ivaldi still has an empty manifest. No files are selected for the agent.
 File selections are independent of who owns the corresponding packages.
 
+## Phase 5d: Thor editors and writable settings
+
+Start from the verified Zsh checkpoint (`7f19731`). Close Neovim, Zed,
+btop and Cliamp and pause any GitHub CLI configuration edits. Keep these
+apps closed through verification: they can rewrite settings on exit.
+
+| Files under `~/.config` | Policy |
+| --- | --- |
+| Neovim's seven Lua files and `zed/debug.json` | Read-only links, updated on switch |
+| `nvim/lazy-lock.json`, `zed/settings.json` | Seed once; local editor updates persist |
+| `btop/btop.conf`, `cliamp/config.toml`, `gh/config.yml` | Seed once; local preferences persist |
+
+Never import `gh/hosts.yml`, tokens, browser cookies, conversations or
+plugin data. A writable copy is not synchronized. To change the defaults
+for future installs, review the local diff and update the repository
+source deliberately. Rebuilds neither overwrite a seeded copy nor restore
+one you delete. To reset it, preserve any edits and copy the corresponding
+file from `dotfiles/` manually as Druce.
+
+Run from the repository root as Druce, without pulling between steps:
+
+```sh
+sudo nixos-rebuild build --flake .#Thor &&
+  bash scripts/handoff-editors.sh &&
+  sudo nixos-rebuild switch --flake .#Thor &&
+  bash scripts/handoff-editors.sh --verify
+```
+
+The handoff checks all 15 prior links and compares the 13 incoming Stow
+files to this checkout before moving them to adjacent `.stow-5d` backups.
+If any contents differ, stop and preserve local edits before proceeding.
+Verification expects 23 managed links and five writable copies matching
+their initial contents. After reopening applications, local changes to
+the copies are expected; do not use this one-time comparison to reset them.
+
+### Recovery
+
+If the handoff stops before switching, restore moved backups only where the
+original name is absent. If the switch started, check the service first:
+
+```sh
+systemctl status fleet-dotfiles-druce.service
+journalctl -u fleet-dotfiles-druce.service -b
+```
+
+If rollback is needed and the previous generation is the verified
+`7f19731` system, run `sudo nixos-rebuild switch --rollback`. Otherwise,
+from a clean checkout of `7f19731`, run `sudo nixos-rebuild switch --flake .#Thor`.
+Verify the service is active and the eight new managed links are absent
+before optionally restoring those eight backups with
+`mv -nT "$link.stow-5d" "$link"`. Never replace a file or dangling link.
+
+**Writable copies survive rollback.** Leave them and their backups intact.
+Never re-stow over them or delete the ownership record. If interrupted
+during seeding, compare the actual copies with the recorded seeds before
+retrying.
+
+After a completed handoff and rollback, do not rerun the handoff script.
+If you restored the eight Stow links, verify and move only those links
+aside again. Switch from the phase 5d checkout to recreate the eight links.
+Recorded writable copies stay local even when missing.
+
 ## Phase 5c: Thor Zsh
+
+Use checkout `7f19731` for this step, not a later revision.
 
 Start from the verified CLI checkpoint (`5a3c944`). Keep a working terminal
 open until a second shell passes the checks. Do not pull updates, use

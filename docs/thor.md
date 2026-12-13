@@ -45,20 +45,18 @@ After first boot, clone a persistent checkout to rebuild from:
 git clone <repo-url> "$HOME/everything-nix"
 ```
 
-On an existing installation, complete the
-[CLI handoff](dotfiles.md#phase-5b-thor-cli-files) at `5a3c944`, then follow
-the [Zsh handoff](dotfiles.md#phase-5c-thor-zsh) before switching to this revision.
+For an existing Stow setup, use the matching Git revision for each handoff:
+[CLI](dotfiles.md#phase-5b-thor-cli-files) at `5a3c944`,
+[Zsh](dotfiles.md#phase-5c-thor-zsh) at `7f19731`, then
+[editors and writable settings](dotfiles.md#phase-5d-thor-editors-and-writable-settings).
 
-On a **fresh install**, skip the handoffs. Nix manages the CLI files and Zsh.
-To install the remaining files at this checkpoint, run this from the
-original dotfiles checkout at `08cdcd2`. Inspect the dry run first, then
-repeat without `--simulate` if it shows no conflicts.
+On a **fresh install**, skip the handoffs. Nix supplies all files formerly
+in `common` and the Linux Zsh additions. Install only the remaining Linux
+files from the original dotfiles checkout at `08cdcd2`. Inspect the dry
+run first, then repeat without `--simulate` if it shows no conflicts.
 
 ```sh
-stow --simulate --verbose --no-folding -t "$HOME" \
-  --ignore='(^|/)starship\.toml$' --ignore='(^|/)fastfetch$' \
-  --ignore='(^|/)catppuccin_mocha\.theme$' \
-  --ignore='(^|/)\.zshenv$' --ignore='(^|/)zsh$' common linux
+stow --simulate --verbose --no-folding -t "$HOME" --ignore='(^|/)zsh$' linux
 ```
 
 ## Signing key

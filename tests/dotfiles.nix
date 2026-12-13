@@ -8,9 +8,24 @@ let
     name: host:
     let
       actual = host.config.fleet.dotfiles.users;
+      writable = [
+        ".config/btop/btop.conf"
+        ".config/cliamp/config.toml"
+        ".config/gh/config.yml"
+        ".config/nvim/lazy-lock.json"
+        ".config/zed/settings.json"
+      ];
       expected = {
         Ivaldi = [ ];
-        Thor = [
+        Thor = writable ++ [
+          ".config/nvim/init.lua"
+          ".config/nvim/lua/config/autocmds.lua"
+          ".config/nvim/lua/config/keymaps.lua"
+          ".config/nvim/lua/config/lazy.lua"
+          ".config/nvim/lua/config/options.lua"
+          ".config/nvim/lua/plugins/colorscheme.lua"
+          ".config/nvim/lua/plugins/mini.lua"
+          ".config/zed/debug.json"
           ".config/btop/themes/catppuccin_mocha.theme"
           ".config/fastfetch/config.jsonc"
           ".config/starship.toml"
@@ -50,8 +65,12 @@ let
     assert !(host.config.fleet.dotfiles.users ? agent);
     assert !(host.config.systemd.services ? fleet-dotfiles-agent);
     assert builtins.attrNames actual == [ "druce" ];
-    assert builtins.sort builtins.lessThan (map (f: f.target) actual.druce) == expected.${name};
-    assert builtins.all (f: !f.writable && baseNameOf f.source == baseNameOf f.target) actual.druce;
+    assert
+      builtins.sort builtins.lessThan (map (f: f.target) actual.druce)
+      == builtins.sort builtins.lessThan expected.${name};
+    assert builtins.all (
+      f: f.writable == builtins.elem f.target writable && baseNameOf f.source == baseNameOf f.target
+    ) actual.druce;
     assert builtins.all (
       f:
       if f.target == ".zshenv" then

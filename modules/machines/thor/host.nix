@@ -23,6 +23,8 @@ in
     config.users.druce.dotfiles
     config.users.druce.cliFiles
     config.users.druce.zshFiles
+    config.users.druce.neovimFiles
+    config.users.druce.desktopAppFiles
     config.users.druce.cli
     config.users.druce.desktop
     config.users.druce.development

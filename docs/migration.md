@@ -72,6 +72,10 @@ The owner confirmed Thor's CLI switch at `5a3c944`. Phase 5c adds the
 for Druce. Expect Thor's generated system Zsh configuration to lose its
 alias block. Ivaldi remains at the empty rollback checkpoint.
 
+The owner confirmed Thor's Zsh switch at `7f19731`. Phase 5d selects
+eight new immutable links and five writable seeds from the unchanged
+`08cdcd2` import for Thor only. See [editor handoff and recovery](dotfiles.md#phase-5d-thor-editors-and-writable-settings).
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.
@@ -88,9 +92,8 @@ actual links independently before migrating; its Stow setup is optional.
 
 Phase 5 candidates to confirm before cutover:
 
-- Seed writable Neovim `lazy-lock.json`, btop `btop.conf` (save on exit),
-  Zed `settings.json`, GitHub CLI `config.yml`, `mimeapps.list` and
-  `user-dirs.dirs` if keeping application edits. Check Cliamp writes first.
+- Decide whether to seed writable `mimeapps.list` and `user-dirs.dirs`
+  to allow desktop applications to save local changes.
 - Keep Niri's `cfg/display.kdl` specific to Thor. Preserve executable modes
   for `awww-start`, the macOS helpers and Cliamp launcher.
 - Exclude Bilskirnir, agent-kit preferences and the Pi theme. Preserve the
@@ -99,6 +102,11 @@ Phase 5 candidates to confirm before cutover:
   source. Preserve any local edits and confirm the intended seed version.
 
 See ADRs 0014 and 0015 for the target ownership rules.
+
+At phase 5g, inventory adjacent `.stow-5*` backups on each host, including
+hidden files. Stow does not track renamed links. Verify each replacement
+and its backup target before asking the owner to retire any backups.
+Preserve the original checkout and local writable copies.
 
 ## Gates
 
