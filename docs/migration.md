@@ -31,6 +31,16 @@ a report of running units.
 | Thor | 210 | 66 |
 | Ivaldi | 177 | 71 |
 
+## Comparison checkpoints
+
+The owner confirmed both rebuilds for phase 0 (`19fae0b`) and phase 1
+(`6debb40`). For phase 2 the evaluator also compares disk derivations,
+secret filenames, visible program switches, shells, linger, authorized key
+hashes, SSH, sudo and Nix trust settings, kernel and NVIDIA configuration,
+etc entries, activation script names and tmpfiles. Compare `sortedPackages`
+for membership including duplicate counts and `systemPackages` for order.
+Always evaluate both revisions with the same script.
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.

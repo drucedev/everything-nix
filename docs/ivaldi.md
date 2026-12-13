@@ -1,6 +1,9 @@
 # Install Ivaldi
 
 Start with [host.nix](../modules/machines/ivaldi/host.nix) for machine defaults.
+Ivaldi selects the [development](../modules/features/development.nix) and
+[T3 firewall](../modules/features/t3code-access.nix) features, not the
+workstation profile.
 The [machine directory](../modules/machines/ivaldi/) also holds
 access, agent runtime, resource limits and home-lab services.
 See [shared NixOS settings](../modules/platforms/nixos/) and
@@ -26,7 +29,8 @@ Code Review (`ocr`), Agent Kit's `agentik`, and the T3 Code server (`t3`) with i
    mapping `ivaldi.lan` to it. SSH and T3 listen only on the wired interface,
    `enp1s0`.
 
-3. SSH is key-only, with Thor's key already in `modules/machines/ivaldi/access.nix`. Add
+3. SSH is key-only, with Thor's key already in
+   `modules/machines/ivaldi/access.nix`. Add
    any other public key to `users.users.druce.openssh.authorizedKeys.keys`
    there. The console password still works, including for `sudo`.
 
@@ -216,7 +220,8 @@ Authelia's, so the companion app works. Finish onboarding there, create an
 account for each person, and enable multi-factor authentication in each
 profile.
 
-To add a service, give it its own module under `modules/machines/ivaldi/services/`, like
+To add a service, give it its own module under
+`modules/machines/ivaldi/services/`, like
 `homepage.nix`: run it on a local port and add a Caddy virtual host with
 `useACMEHost = "home.druce.dev"` and `import authelia` before
 `reverse_proxy`.

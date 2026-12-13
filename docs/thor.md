@@ -1,8 +1,11 @@
 # Install Thor
 
 Start with [host.nix](../modules/machines/thor/host.nix) for machine defaults.
-The [machine directory](../modules/machines/thor/) also holds
-desktop, greeter, graphics and development settings.
+Thor selects the [workstation profile](../modules/profiles/workstation.nix)
+and [features](../modules/features/) for Niri, the greeter, NVIDIA,
+development and T3 access. The output name and Wi-Fi interface stay in
+`host.nix`. Rebuild aliases live in
+[rebuild.nix](../modules/machines/thor/rebuild.nix).
 See [shared NixOS settings](../modules/platforms/nixos/) and
 [package selections](../modules/packages.nix) for inherited configuration.
 
@@ -111,9 +114,8 @@ reaches T3 at `http://thor:3773` with MagicDNS.
 
 ## Quickshell
 
-Thor installs Quickshell but does not autostart it. Its config lives in the
-dotfiles repo under `linux/.config/quickshell/druce/`; once stowed with a
-`shell.qml`, run `qs -c druce`.
+Thor installs Quickshell. Install [Bilskirnir](https://github.com/drucedev/bilskirnir)
+separately; the Niri dotfiles start it at login.
 
 ## Secrets
 

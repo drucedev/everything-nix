@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   ...
 }:
@@ -9,27 +10,34 @@
     default = { };
   };
 
-  config.nixos.ivaldi =
-    { ... }:
-    {
-      networking.hostName = "Ivaldi";
-      system.stateVersion = "26.05";
+  config.nixos.ivaldi = lib.mkMerge [
+    config.nixos.features.development
+    config.nixos.features.t3codeAccess
+    (
+      { ... }:
+      {
+        networking.hostName = "Ivaldi";
+        system.stateVersion = "26.05";
 
-      boot.loader.systemd-boot.enable = true;
-      boot.loader.efi.canTouchEfiVariables = true;
+        fleet.t3codeAccess.lanInterface = "enp1s0";
 
-      nix.gc = {
-        automatic = true;
-        options = "--delete-older-than 7d";
-      };
+        boot.loader.systemd-boot.enable = true;
+        boot.loader.efi.canTouchEfiVariables = true;
 
-      networking.networkmanager.enable = true;
+        nix.gc = {
+          automatic = true;
+          options = "--delete-older-than 7d";
+        };
 
-      nix.settings.extra-trusted-public-keys = [
-        "thor-1:Q18iQ9fEziCrIyCqjYrl9Am+PMj1zq96txG8OY4r+ak="
-      ];
+        networking.networkmanager.enable = true;
 
-      time.timeZone = "Europe/Berlin";
-      i18n.defaultLocale = "en_US.UTF-8";
-    };
+        nix.settings.extra-trusted-public-keys = [
+          "thor-1:Q18iQ9fEziCrIyCqjYrl9Am+PMj1zq96txG8OY4r+ak="
+        ];
+
+        time.timeZone = "Europe/Berlin";
+        i18n.defaultLocale = "en_US.UTF-8";
+      }
+    )
+  ];
 }

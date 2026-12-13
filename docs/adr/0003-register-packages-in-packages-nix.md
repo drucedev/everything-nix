@@ -2,7 +2,8 @@
 
 Date: 2026-11-22
 
-Status: Accepted
+Status: Accepted. ADR 0014 clarifies definitions versus selections.
+ADR 0015 replaces the dotfiles clause at cutover.
 
 ## Decision
 

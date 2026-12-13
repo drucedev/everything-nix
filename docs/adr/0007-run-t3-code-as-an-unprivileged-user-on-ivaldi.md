@@ -28,7 +28,7 @@ password would stand between them and root.
   `T3CODE_PORT=3773`;
   `~/.t3/service.env` can still override the port.
 - The flake declares the memory protection `t3 service protect` would write
-  through `sudo`; the per-user units name UID 1001.
+  through `sudo`; the per-user unit names derive from the agent's pinned UID.
   `DefaultOOMScoreAdjust=200` applies to every user manager.
 - Ivaldi uses the upstream CLI/server output so Numtide supplies a prebuilt
   package. Provider CLIs are installed system-wide because `t3` puts them

@@ -6,6 +6,16 @@
 }:
 
 {
+  options.nixos.profiles = lib.mkOption {
+    type = lib.types.attrsOf lib.types.deferredModule;
+    description = "NixOS role defaults selected by each machine.";
+  };
+
+  options.nixos.features = lib.mkOption {
+    type = lib.types.attrsOf lib.types.deferredModule;
+    description = "Opt-in NixOS capabilities selected by each machine.";
+  };
+
   options.nixos.modules = lib.mkOption {
     type = lib.types.listOf lib.types.deferredModule;
     default = [ ];

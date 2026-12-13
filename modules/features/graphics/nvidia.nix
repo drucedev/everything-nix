@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  config.nixos.thor =
+  config.nixos.features.nvidia =
     { ... }:
     {
       services.xserver.videoDrivers = [ "nvidia" ];

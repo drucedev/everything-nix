@@ -2,7 +2,10 @@
 
 {
   config.nixos.ivaldi =
-    { ... }:
+    { config, ... }:
+    let
+      uid = toString config.users.users.agent.uid;
+    in
     {
       systemd.user.units."init.scope" = {
         overrideStrategy = "asDropin";
@@ -17,11 +20,11 @@
         overrideStrategy = "asDropin";
         sliceConfig.MemoryLow = "512M";
       };
-      systemd.slices."user-1001" = {
+      systemd.slices."user-${uid}" = {
         overrideStrategy = "asDropin";
         sliceConfig.MemoryLow = "2G";
       };
-      systemd.services."user@1001" = {
+      systemd.services."user@${uid}" = {
         overrideStrategy = "asDropin";
         serviceConfig = {
           MemoryLow = "2G";

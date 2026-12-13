@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  config.nixos.thor =
+  config.nixos.profiles.workstation =
     { ... }:
     {
       services.xserver.xkb = {
@@ -9,9 +9,8 @@
         variant = "";
       };
 
-      programs.niri.enable = true;
-      programs.xwayland.enable = true;
-      programs.steam.enable = true;
+      hardware.graphics.enable = true;
+      fonts.enableDefaultPackages = true;
 
       services.udisks2.enable = true;
       services.gvfs.enable = true;

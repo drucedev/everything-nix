@@ -42,7 +42,8 @@ tailnet, but not from the internet.
 
 ## Consequences
 
-- Each service has its own module under `modules/machines/ivaldi/services/`: `caddy.nix`
+- Each service has its own module under `modules/machines/ivaldi/services/`:
+  `caddy.nix`
   holds the certificate and proxy, `authelia.nix` the login and the Caddy
   snippet `authelia`, `homepage.nix` the dashboard. A new service is a new
   module with a local listener and a virtual host that uses

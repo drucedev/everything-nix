@@ -2,14 +2,28 @@
 
 {
   config.nixos.ivaldi =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
-      programs.direnv = {
-        enable = true;
-        nix-direnv.enable = true;
+      users.groups.agent = { };
+      users.users.agent = {
+        isNormalUser = true;
+        uid = 1001;
+        description = "T3 Code and coding agents";
+        group = "agent";
+        linger = true;
+        shell = pkgs.bashInteractive;
       };
 
-      programs.nix-ld.enable = true;
+      assertions = [
+        {
+          assertion =
+            config.programs.nix-ld.enable
+            && config.programs.direnv.enable
+            && config.programs.direnv.nix-direnv.enable;
+          message = "Ivaldi's agent needs the development feature for headless Chrome and dev shells.";
+        }
+      ];
+
       programs.nix-ld.libraries = with pkgs; [
         nss
         nspr
@@ -41,7 +55,7 @@
       systemd.user.services.t3code = {
         overrideStrategy = "asDropin";
         serviceConfig = {
-          Environment = [ "T3CODE_PORT=3773" ];
+          Environment = [ "T3CODE_PORT=${toString config.fleet.t3codeAccess.port}" ];
           NoNewPrivileges = true;
           OOMScoreAdjust = -900;
         };

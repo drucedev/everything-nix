@@ -11,11 +11,39 @@ let
     in
     {
       toplevel = c.system.build.toplevel.drvPath;
+      disko = c.system.build.diskoScript.drvPath;
+      secrets = mapAttrs (_: secret: baseNameOf secret.file) c.age.secrets;
+      programs = filter (
+        name:
+        h.options.programs.${name} ? enable
+        && (h.options.programs.${name}.enable.visible or true) == true
+        && c.programs.${name}.enable == true
+      ) (attrNames h.options.programs);
+      etc = attrNames c.environment.etc;
+      activationScripts = attrNames c.system.activationScripts;
+      tmpfiles = c.systemd.tmpfiles.rules;
+      ssh = c.services.openssh.settings;
+      sudo = {
+        inherit (c.security.sudo) enable execWheelOnly wheelNeedsPassword;
+      };
+      nixAccess = {
+        inherit (c.nix.settings) trusted-users allowed-users;
+      };
+      nvidia =
+        if builtins.elem "nvidia" c.services.xserver.videoDrivers then
+          {
+            inherit (c.hardware.nvidia) open;
+            modesetting = c.hardware.nvidia.modesetting.enable;
+            powerManagement = c.hardware.nvidia.powerManagement.enable;
+          }
+        else
+          null;
       inherit (c.system) stateVersion;
       inherit (c.networking) hostName;
       inherit (c.time) timeZone;
       inherit (c.i18n) defaultLocale;
       boot = {
+        inherit (c.boot) kernelParams kernelModules;
         kernel = c.boot.kernelPackages.kernel.name;
         inherit (c.boot.loader.efi) canTouchEfiVariables;
         limine = c.boot.loader.limine.enable;
@@ -39,14 +67,18 @@ let
         }) c.networking.firewall.interfaces;
       };
       systemPackages = packages c.environment.systemPackages;
+      sortedPackages = builtins.sort builtins.lessThan (packages c.environment.systemPackages);
       users = mapAttrs (_: u: {
         inherit (u)
+          linger
           uid
           group
           extraGroups
           home
           isNormalUser
           ;
+        shell = toString u.shell;
+        authorizedKeys = map (builtins.hashString "sha256") u.openssh.authorizedKeys.keys;
         packages = packages u.packages;
       }) c.users.users;
       groups = mapAttrs (_: g: { inherit (g) gid members; }) c.users.groups;

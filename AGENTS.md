@@ -25,6 +25,11 @@ shared options and never import one another.
   Never pass `specialArgs`.
 - Machine settings live in `modules/machines/<host>/`, shared NixOS defaults
   in `modules/platforms/nixos/`, and per-system tooling in `modules/flake/`.
+- Select deferred modules from `config.nixos.profiles` and
+  `config.nixos.features` in the machine's `host.nix` with `lib.mkMerge`.
+  Select features only once, directly on the host, never from a profile.
+  Set machine-local parameters under `fleet.<feature>` without shared
+  defaults. Keep the base in `hosts.nix`.
 - Host modules are functions so the system constructor injects `pkgs`;
   flake-parts provides no `pkgs` at module top level.
 - disko and agenix join every NixOS eval through `config.nixos.modules`.
