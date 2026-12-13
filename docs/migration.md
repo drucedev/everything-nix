@@ -67,6 +67,11 @@ Phase 5b selects only Starship, Fastfetch and the btop theme on Thor, from
 the unchanged `08cdcd2` import. Ivaldi remains empty. See the
 [handoff instructions](dotfiles.md#phase-5b-thor-cli-files).
 
+The owner confirmed Thor's CLI switch at `5a3c944`. Phase 5c adds the
+11 common and Linux Zsh files from `08cdcd2` and Thor's rebuild aliases
+for Druce. Expect Thor's generated system Zsh configuration to lose its
+alias block. Ivaldi remains at the empty rollback checkpoint.
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.

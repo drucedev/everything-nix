@@ -8,4 +8,4 @@ Nix system configuration for two machines:
 Odin (macOS with nix-darwin, x86_64-darwin) is retired; its configuration is
 kept on the `odin` branch.
 
-Dotfiles are not managed here. They live in a separate GNU stow repository.
+This flake also manages selected [personal configuration files](docs/dotfiles.md).

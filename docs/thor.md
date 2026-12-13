@@ -45,10 +45,11 @@ After first boot, clone a persistent checkout to rebuild from:
 git clone <repo-url> "$HOME/everything-nix"
 ```
 
-On an existing installation, follow the
-[CLI handoff](dotfiles.md#phase-5b-thor-cli-files) before switching.
+On an existing installation, complete the
+[CLI handoff](dotfiles.md#phase-5b-thor-cli-files) at `5a3c944`, then follow
+the [Zsh handoff](dotfiles.md#phase-5c-thor-zsh) before switching to this revision.
 
-On a **fresh install**, skip the handoff. Nix already manages three files.
+On a **fresh install**, skip the handoffs. Nix manages the CLI files and Zsh.
 To install the remaining files at this checkpoint, run this from the
 original dotfiles checkout at `08cdcd2`. Inspect the dry run first, then
 repeat without `--simulate` if it shows no conflicts.
@@ -56,7 +57,8 @@ repeat without `--simulate` if it shows no conflicts.
 ```sh
 stow --simulate --verbose --no-folding -t "$HOME" \
   --ignore='(^|/)starship\.toml$' --ignore='(^|/)fastfetch$' \
-  --ignore='(^|/)catppuccin_mocha\.theme$' common linux
+  --ignore='(^|/)catppuccin_mocha\.theme$' \
+  --ignore='(^|/)\.zshenv$' --ignore='(^|/)zsh$' common linux
 ```
 
 ## Signing key

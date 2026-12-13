@@ -64,6 +64,11 @@ check "interactive shell keeps history in the state home" \
       "$SANDBOX_HOME/.local/state/zsh/history" "$(zval -ic '$HISTFILE')"
 check "interactive shell sources the $OS_PACKAGE extra" "$BROWSER_CMD" "$(zval -ic '$BROWSER')"
 
+if [[ $OS_PACKAGE == linux ]]; then
+  ln -s "$sources/thor/rebuild.zsh" "$dest/"
+  check "Linux sandbox loads Thor rebuild aliases" "uu-thor && uu-ivaldi" "$(zval -dic '${aliases[uu]}')"
+fi
+
 # nixgc with stubs for sudo, nix-env and nix-collect-garbage. The nix-env stub
 # logs argv with %q and lists 15 generations with 3 current, as after a rollback.
 stubs="$SANDBOX/stubs"

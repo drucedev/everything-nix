@@ -1,10 +1,58 @@
 # System-managed home files
 
-Thor selects [CLI files](../modules/users/druce/cli-files.nix) for Druce.
+Thor selects [CLI files](../modules/users/druce/cli-files.nix) and
+[Zsh files](../modules/users/druce/zsh-files.nix) for Druce.
 Ivaldi still has an empty manifest. No files are selected for the agent.
 File selections are independent of who owns the corresponding packages.
 
+## Phase 5c: Thor Zsh
+
+Start from the verified CLI checkpoint (`5a3c944`). Keep a working terminal
+open until a second shell passes the checks. Do not pull updates, use
+`uu` or run Stow during the handoff. From the repository root as Druce:
+
+```sh
+bash tests/zsh.sh &&
+  sudo nixos-rebuild build --flake .#Thor &&
+  bash scripts/handoff-zsh.sh &&
+  sudo nixos-rebuild switch --flake .#Thor
+```
+
+The smoke test uses a temporary home, not the live Zsh files. The handoff
+compares 11 live links against the original `08cdcd2` blobs, checks the
+prior CLI links and moves only those 11 Zsh links to adjacent `.stow-5c`
+names. The new `rebuild.zsh` replaces Thor's global Zsh alias block.
+History, Zinit plugins, completion caches and any old `.zcompdump` are
+not managed. Do not delete the backups yet.
+
+Check the service, then open a fresh terminal to confirm the prompt and
+aliases. Test the bootstrap without inheriting the old shell's ZDOTDIR:
+
+```sh
+bash scripts/handoff-zsh.sh --verify &&
+  env -u ZDOTDIR zsh -lic 'print -r -- "$ZDOTDIR" "$HISTFILE"; alias uu v'
+```
+
+The verifier checks all 15 links against the ownership record and compares
+the eight unchanged Zsh files with their backups. The bootstrap, alias
+comments and interactive startup file changed; rebuild aliases are new.
+Expect `~/.config/zsh`, `~/.local/state/zsh/history`, and the usual rebuild
+and Neovim aliases. If the handoff stops before switching, inspect the
+backups and restore only moved links whose original names are absent.
+
+If the switch reported a failure, inspect `systemctl status
+fleet-dotfiles-druce.service` and `journalctl -u fleet-dotfiles-druce.service`
+first. Another unit may have failed even if the files were installed.
+If the handoff failed or new shells are broken and the previous generation
+is the verified `5a3c944` system, use `sudo nixos-rebuild switch --rollback`.
+Otherwise rebuild from a clean checkout of `5a3c944`. Verify the service retired
+the Zsh links, including `rebuild.zsh`, leaving just the three CLI links.
+For each moved link, restore with `mv -nT "$link.stow-5c" "$link"` only
+when neither a file nor a dangling link occupies the destination.
+
 ## Phase 5b: Thor CLI files
+
+Use the phase 5b checkout (`5a3c944`) for this step, not a later revision.
 
 Only Starship, Fastfetch and the btop theme change hands. Keep the writable
 `btop.conf` and every other Stow link intact. Do not unstow a whole package

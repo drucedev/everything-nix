@@ -2,14 +2,27 @@
 
 {
   config.users.druce.rebuild =
-    { ... }:
+    { config, ... }:
+    let
+      files = config.fleet.dotfiles.users.druce or [ ];
+    in
     {
-      programs.zsh.interactiveShellInit = ''
-        if [[ $USERNAME == druce ]]; then
-          alias uu-thor='(cd ~/everything-nix && git pull && sudo nixos-rebuild switch --flake .#Thor && agentik update && needs-reboot)'
-          alias uu-ivaldi='(cd ~/everything-nix && git pull && nixos-rebuild switch --flake .#Ivaldi --target-host druce@ivaldi.lan --ask-sudo-password && ssh agent@ivaldi.lan agentik update && ssh druce@ivaldi.lan needs-reboot)'
-          alias uu='uu-thor && uu-ivaldi'
-        fi
-      '';
+      assertions = [
+        {
+          assertion =
+            builtins.any (f: f.target == ".config/zsh/rebuild.zsh") files
+            -> builtins.any (
+              f: f.target == ".config/zsh/.zshrc" && f.source == ../../../dotfiles/zsh/common/.zshrc
+            ) files;
+          message = "Druce's rebuild aliases require the managed Zsh startup file (zshFiles).";
+        }
+      ];
+
+      fleet.dotfiles.users.druce = [
+        {
+          target = ".config/zsh/rebuild.zsh";
+          source = ../../../dotfiles/zsh/thor/rebuild.zsh;
+        }
+      ];
     };
 }

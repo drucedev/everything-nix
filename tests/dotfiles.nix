@@ -14,6 +14,18 @@ let
           ".config/btop/themes/catppuccin_mocha.theme"
           ".config/fastfetch/config.jsonc"
           ".config/starship.toml"
+          ".config/zsh/.zprofile"
+          ".config/zsh/.zshenv"
+          ".config/zsh/.zshrc"
+          ".config/zsh/alias.zsh"
+          ".config/zsh/completion.zsh"
+          ".config/zsh/env.zsh"
+          ".config/zsh/history.zsh"
+          ".config/zsh/linux.zsh"
+          ".config/zsh/plugin.zsh"
+          ".config/zsh/rebuild.zsh"
+          ".config/zsh/tool.zsh"
+          ".zshenv"
         ];
       };
       extend =
@@ -40,7 +52,21 @@ let
     assert builtins.attrNames actual == [ "druce" ];
     assert builtins.sort builtins.lessThan (map (f: f.target) actual.druce) == expected.${name};
     assert builtins.all (f: !f.writable && baseNameOf f.source == baseNameOf f.target) actual.druce;
+    assert builtins.all (
+      f:
+      if f.target == ".zshenv" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/zsh/bootstrap/.zshenv
+      else if f.target == ".config/zsh/.zshenv" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/zsh/common/.zshenv
+      else
+        true
+    ) actual.druce;
     assert host.config.systemd.services.fleet-dotfiles-druce.serviceConfig.User == "druce";
+    assert
+      name != "Thor"
+      || invalid [
+        (file ".config/zsh/rebuild.zsh")
+      ] "Druce's rebuild aliases require the managed Zsh startup file (zshFiles).";
     assert overlaps "a" && overlaps "a/b";
     assert builtins.all unsafe [
       ""
