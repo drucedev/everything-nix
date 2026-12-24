@@ -3,12 +3,55 @@
 Thor selects [CLI](../modules/users/druce/cli-files.nix),
 [Zsh](../modules/users/druce/zsh-files.nix),
 [Neovim](../modules/users/druce/neovim-files.nix),
-[desktop app](../modules/users/druce/desktop-app-files.nix) and
-[desktop session](../modules/users/druce/desktop-session-files.nix) files for Druce.
+[desktop app](../modules/users/druce/desktop-app-files.nix),
+[desktop session](../modules/users/druce/desktop-session-files.nix) and
+[Niri](../modules/users/druce/niri-files.nix) files for Druce. Thor supplies
+its [monitor layout](../modules/machines/thor/displays.nix) itself.
 Ivaldi still has an empty manifest. No files are selected for the agent.
 File selections are independent of who owns the corresponding packages.
 
+## Phase 5f: Thor Niri
+
+Start from the verified desktop checkpoint (`6b965e2`). **Stay logged in
+and do not lock the screen or restart Niri** until verification passes: a
+new session needs a complete config. Keep a terminal open.
+
+All nine files become read-only links. Thor owns `cfg/display.kdl`, and an
+assertion rejects a machine that selects the Niri files without one. The
+named workspaces in `cfg/layout.kdl` still refer to Thor's outputs.
+
+```sh
+sudo nixos-rebuild build --flake .#Thor &&
+  bash scripts/handoff-niri.sh &&
+  sudo nixos-rebuild switch --flake .#Thor &&
+  bash scripts/handoff-niri.sh --verify
+```
+
+The running session keeps its settings while `config.kdl` is absent, so
+the script moves that file first and the installer restores it last. Verify
+expects 42 links and 8 seeds and runs `niri validate`. Then log out and back
+in to check the monitors, workspaces, bar and wallpaper.
+
+### Recovery
+
+A session started without `config.kdl` makes Niri write a default one, which
+the installer then refuses to replace. If that or anything else goes wrong,
+work from a terminal or a text console (Ctrl+Alt+F3) and do not log in
+graphically until the last step passes.
+
+1. If `switch` never ran, go to step 3. Otherwise look at the service with
+   `journalctl -u fleet-dotfiles-druce.service -b`.
+2. Run `sudo nixos-rebuild switch --rollback` if the previous generation is
+   `6b965e2`, or rebuild from a clean checkout of it. An error about Niri's
+   config during this step is harmless: a running session keeps its settings.
+3. From the phase 5f checkout, run `bash scripts/handoff-niri.sh --restore`.
+   It stops if Nix still manages any Niri file, keeps an unexpected
+   `config.kdl` under another name, puts the Stow links back and validates
+   the result.
+
 ## Phase 5e: Thor desktop files
+
+Use checkout `6b965e2` for this step, not a later revision.
 
 Start from the verified editor checkpoint (`3945c54`). Keep a working
 terminal open. Avoid logging out, locking the session or changing default

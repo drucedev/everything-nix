@@ -80,6 +80,10 @@ The owner confirmed Thor's editor switch at `3945c54`. Phase 5e adds
 ten desktop links and three writable XDG copies from `08cdcd2` on Thor.
 See [desktop handoff and recovery](dotfiles.md#phase-5e-thor-desktop-files).
 
+The owner confirmed Thor's desktop switch at `6b965e2`. Phase 5f adds the
+nine Niri links, the last Stow files on Thor. See
+[Niri handoff and recovery](dotfiles.md#phase-5f-thor-niri).
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.
@@ -96,8 +100,7 @@ actual links independently before migrating; its Stow setup is optional.
 
 Phase 5 candidates to confirm before cutover:
 
-- Keep Niri's `cfg/display.kdl` specific to Thor. Preserve executable modes
-  for the macOS helpers and Cliamp launcher.
+- Preserve executable modes for the macOS helpers and Cliamp launcher.
 - Exclude Bilskirnir, agent-kit preferences and the Pi theme. Preserve the
   shell tests and original checkout. Never adopt links implicitly.
 - Before unstowing writable files, compare each live file to its imported

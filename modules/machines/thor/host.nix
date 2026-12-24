@@ -26,6 +26,7 @@ in
     config.users.druce.neovimFiles
     config.users.druce.desktopAppFiles
     config.users.druce.desktopSessionFiles
+    config.users.druce.niriFiles
     config.users.druce.cli
     config.users.druce.desktop
     config.users.druce.development

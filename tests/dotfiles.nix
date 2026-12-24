@@ -31,6 +31,15 @@ let
           ".local/share/icons/hicolor/256x256/apps/zenmoney.png"
           ".local/share/icons/hicolor/scalable/apps/cliamp.svg"
           ".local/share/icons/hicolor/scalable/apps/x.svg"
+          ".config/niri/config.kdl"
+          ".config/niri/cfg/animation.kdl"
+          ".config/niri/cfg/autostart.kdl"
+          ".config/niri/cfg/display.kdl"
+          ".config/niri/cfg/input.kdl"
+          ".config/niri/cfg/keybinds.kdl"
+          ".config/niri/cfg/layout.kdl"
+          ".config/niri/cfg/misc.kdl"
+          ".config/niri/cfg/rules.kdl"
           ".config/nvim/init.lua"
           ".config/nvim/lua/config/autocmds.lua"
           ".config/nvim/lua/config/keymaps.lua"
@@ -82,11 +91,15 @@ let
       builtins.sort builtins.lessThan (map (f: f.target) actual.druce)
       == builtins.sort builtins.lessThan expected.${name};
     assert builtins.all (
-      f: f.writable == builtins.elem f.target writable && baseNameOf f.source == baseNameOf f.target
+      f:
+      f.writable == builtins.elem f.target writable
+      && (baseNameOf f.source == baseNameOf f.target || f.target == ".config/niri/cfg/display.kdl")
     ) actual.druce;
     assert builtins.all (
       f:
-      if f.target == ".config/ghostty/config" then
+      if f.target == ".config/niri/cfg/display.kdl" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/niri/outputs/thor.kdl
+      else if f.target == ".config/ghostty/config" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/ghostty/config
       else if f.target == ".config/swaylock/config" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/swaylock/config
@@ -103,6 +116,11 @@ let
       || invalid [
         (file ".config/zsh/rebuild.zsh")
       ] "Druce's rebuild aliases require the managed Zsh startup file (zshFiles).";
+    assert
+      name != "Thor"
+      || invalid [
+        (file ".config/niri/config.kdl")
+      ] "Druce's Niri files include .config/niri/cfg/display.kdl; the machine must supply it.";
     assert overlaps "a" && overlaps "a/b";
     assert builtins.all unsafe [
       ""
