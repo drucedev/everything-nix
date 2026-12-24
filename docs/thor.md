@@ -11,8 +11,6 @@ Thor selects [Druce's environments](../modules/users/druce/) for CLI,
 desktop, development, agents and interactive Zsh rebuild aliases. Personal
 programs such as Ghostty, Zed, Pi and T3 Code come from
 `/etc/profiles/per-user/druce`. Niri session helpers stay system-wide.
-After switching from system-wide packages, log out and back in to refresh
-the desktop and shell search paths.
 
 NixOS desktop, x86_64-linux. From the NixOS minimal installer (UEFI boot, flakes
 enabled):
@@ -45,15 +43,7 @@ After first boot, clone a persistent checkout to rebuild from:
 git clone <repo-url> "$HOME/everything-nix"
 ```
 
-For an existing Stow setup, use the matching Git revision for each handoff:
-[CLI](dotfiles.md#phase-5b-thor-cli-files) at `5a3c944`,
-[Zsh](dotfiles.md#phase-5c-thor-zsh) at `7f19731`,
-[editors and writable settings](dotfiles.md#phase-5d-thor-editors-and-writable-settings)
-at `3945c54`, [desktop files](dotfiles.md#phase-5e-thor-desktop-files) at
-`6b965e2`, then [Niri](dotfiles.md#phase-5f-thor-niri).
-
-On a **fresh install**, skip the handoffs. Nix supplies every file, so Thor
-does not need the old dotfiles checkout or Stow.
+The first boot already installed Druce's [dotfiles](dotfiles.md).
 
 ## Signing key
 
@@ -129,7 +119,7 @@ reaches T3 at `http://thor:3773` with MagicDNS.
 ## Quickshell
 
 Thor installs Quickshell. Install [Bilskirnir](https://github.com/drucedev/bilskirnir)
-separately; the Niri dotfiles start it at login.
+separately; Niri starts it at login.
 
 ## Secrets
 

@@ -8,13 +8,12 @@ Status: Accepted
 
 Thor and the planned Intel Mac installation of Odin need similar system
 infrastructure but may offer different sessions to different people. Neither
-host inherits the other. Even a disabled ReGreet
-definition from Thor fails option validation on Ivaldi's stable input.
+host inherits the other. Even a disabled ReGreet definition from Thor fails
+option validation on Ivaldi's stable input.
 
 ## Decision
 
-Keep the dendritic composition in ADR 0001 and use
-these ownership rules as we migrate:
+Keep the dendritic composition in ADR 0001 and use these ownership rules:
 
 - `modules/machines/<host>/host.nix` is the starting point for a machine's
   identity and selections. Keep its disks, hardware, displays and exceptions
@@ -27,8 +26,7 @@ these ownership rules as we migrate:
 - `modules/users/<name>/` defines a shared account and personal selections.
   A user on a server need not receive their desktop tools. Host-only accounts
   stay with the host. Keep definitions and overrides in
-  `modules/packages.nix` using each host's pkgs. Only selections move to
-  hosts and users as their package ownership changes.
+  `modules/packages.nix` using each host's pkgs. Hosts and users only select.
 
 ## Consequences
 

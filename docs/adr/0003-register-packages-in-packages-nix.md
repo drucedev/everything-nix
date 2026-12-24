@@ -2,16 +2,15 @@
 
 Date: 2026-11-22
 
-Status: Accepted. Amended in phase 3 to separate shared definitions from
+Status: Accepted. Amended 2026-12-13 to separate shared definitions from
 host and user selections (ADR 0014).
-ADR 0015 replaces the dotfiles clause at cutover.
 
 ## Decision
 
 `modules/packages.nix` defines package groups and overrides once, as
 functions of the host's package set. Machines and features select system
-packages; shared user modules select personal packages. Dotfiles still
-live in a separate GNU Stow repository until the ADR 0015 cutover.
+packages; shared user modules select personal packages. Dotfiles follow
+ADR 0015.
 
 ## Consequences
 

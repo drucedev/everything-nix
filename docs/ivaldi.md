@@ -11,7 +11,7 @@ See [shared NixOS settings](../modules/platforms/nixos/) and
 
 Headless NixOS home server, x86_64-linux: UEFI, GPT with an ESP, systemd-boot.
 Ivaldi installs the shell tools system-wide so Druce, root and the agent
-can all use bat, lsd, fzf, zoxide, fastfetch, Stow, Starship, btop and
+can all use bat, lsd, fzf, zoxide, fastfetch, Starship, btop and
 Neovim. No Cliamp, Proton Pass CLI or Zed is selected.
 Development tools, `tmux`, `age`, Pi, Claude Code, Open Code Review (`ocr`),
 Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs
@@ -89,7 +89,8 @@ when it differs, and commit. The root password stays unset; `sudo` covers it.
 
 Remove the USB, then `ssh druce@ivaldi.lan` from Thor.
 
-Stow dotfiles from their separate repository: `stow --no-folding -t ~ <package>`.
+Druce's shell, Neovim and CLI [dotfiles](dotfiles.md) are already in place.
+The first interactive shell and the first `nvim` download their plugins.
 
 ## Rebuild and update
 

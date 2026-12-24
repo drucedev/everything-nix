@@ -63,7 +63,6 @@ in
         fzf
         zoxide
         fastfetch
-        stow
         starship
         btop
         neovim

@@ -1,46 +1,59 @@
 # AGENTS.md
 
-Dendritic Nix flake for Thor (NixOS desktop) and Ivaldi (NixOS server). Odin
-(x86_64-darwin) is retired; its configuration lives on the `odin` branch.
-Human install and rebuild steps live in `docs/<host>.md`;
-`README.md` states only what the repository is.
+Dendritic Nix flake for Thor (NixOS desktop) and Ivaldi (NixOS server),
+including Druce's dotfiles. Odin's retired macOS configuration is on the
+`odin` branch. Human install and rebuild steps live in `docs/<host>.md`,
+dotfile use in `docs/dotfiles.md`; `README.md` states only what the repository
+is.
 
 ## Safety
 
-Verify with non-activating evaluation only: `nix eval` and
-`nix flake check --no-build`. Never run `nixos-rebuild`,
-`disko`, `reboot`, or anything that activates a configuration or restarts
-services, and never use `sudo` for system changes; hand those commands to the
-user.
+- Never run `nixos-rebuild`, `disko`, `reboot`, or anything else that
+  activates a configuration or restarts services, and never use `sudo` for
+  system changes; hand those commands to the user.
+- Verify with `nix eval`, `nix flake check --no-build`, and the suites in
+  `tests/`, which use disposable homes. Never run `scripts/dotfiles.py`
+  against a real home.
+- The repository is public and the Nix store is world-readable: no
+  credentials or application state in `dotfiles/`.
 
-## Architecture
+## Layout
 
-Every file under `modules/` is a flake-parts module auto-imported by
+Every `.nix` file under `modules/` is a flake-parts module auto-imported by
 [import-tree](https://github.com/denful/import-tree)
 ([dendritic](https://github.com/mightyiam/dendritic)). Modules contribute to
 shared options and never import one another.
 
-- `modules/hosts.nix` alone calls `nixosSystem`, composing the
-  `deferredModule`s `<class>.base`, `<class>.<host>`, and the user modules.
-  Never pass `specialArgs`.
-- Machine settings live in `modules/machines/<host>/`, shared NixOS defaults
-  in `modules/platforms/nixos/`, and per-system tooling in `modules/flake/`.
-- Select deferred modules from `config.nixos.profiles` and
-  `config.nixos.features` in the machine's `host.nix` with `lib.mkMerge`.
-  Select features only once, directly on the host, never from a profile.
-  Set machine-local parameters under `fleet.<feature>` without shared
-  defaults. Keep the base in `hosts.nix`.
-- Host modules are functions so the system constructor injects `pkgs`;
-  flake-parts provides no `pkgs` at module top level.
-- disko and agenix join every NixOS eval through `config.nixos.modules`.
-- Shared users live in `modules/users/<name>/`. Compose the account in
-  `hosts.nix` and select personal environments in each machine's `host.nix`.
-  Keep host-only users in the machine. Define package sets and overrides in
-  `modules/packages.nix`; resolve them with the host's `pkgs`.
-- Stow owns existing links until explicit handoff. Native sources live in
-  `dotfiles/`, outside automatic module discovery. The installer lives in
-  `modules/dotfiles/` and `scripts/dotfiles.py`; fixtures are in `tests/`.
-  See `docs/dotfiles.md` before selecting files. Keep Home Manager out.
+| Path | Holds |
+| --- | --- |
+| `modules/hosts.nix` | The only `nixosSystem` calls: base, machine, accounts |
+| `modules/machines/<host>/` | Identity (`host.nix`), hardware, disks, monitors, host-only users and services |
+| `modules/platforms/nixos/` | Defaults for every NixOS host (`nixos.base`) |
+| `modules/profiles/` | Role defaults (`nixos.profiles.<name>`) |
+| `modules/features/` | Opt-in capabilities (`nixos.features.<name>`) |
+| `modules/users/<name>/` | Account, personal packages and dotfile selections (`users.<name>.<part>`) |
+| `modules/packages.nix` | Package groups and overrides (`packageSets`), as functions of the host's `pkgs` |
+| `modules/dotfiles/`, `scripts/dotfiles.py` | Dotfile options, service and installer |
+| `dotfiles/<app>/` | Native configuration files, not auto-imported |
+| `modules/flake/` | Checks, dev shell, formatter, systems |
+
+## Rules
+
+- A machine's `host.nix` selects profiles, features and user environments with
+  `lib.mkMerge`. Select a feature once, on the host, never from a profile:
+  a second selection declares its options twice.
+- Feature parameters live under `fleet.<feature>`. Machine-local ones have no
+  default.
+- Host modules are functions, so the system constructor injects `pkgs`;
+  flake-parts has none at module top level. Never pass `specialArgs`.
+- External NixOS modules (disko, agenix) join through `config.nixos.modules`.
+- Share what a second consumer needs, and never make one machine inherit
+  another (ADR 14).
+- Dotfiles are read-only links, or `writable` copies seeded once when an
+  application rewrites them. Update the expected list in
+  `tests/dotfiles.nix` with every change. No Home Manager or Stow (ADR 15).
+- Ivaldi's T3 service only sees the system path, so its tools stay in
+  `environment.systemPackages` (ADR 7).
 
 ## Inputs
 
@@ -60,26 +73,46 @@ shared options and never import one another.
 
 ## Verification
 
+New files are invisible to the flake until tracked or added with `git add -N`.
+
 ```sh
 nix fmt
 nix flake check --no-build
+nix eval --impure --json --expr 'import ./tests/dotfiles.nix (builtins.getFlake (toString ./.))'
+python3 -I -B tests/dotfiles.py   # the installer
+bash tests/zsh.sh                 # after changing dotfiles/zsh
+bash tests/niri.sh                # after changing dotfiles/niri; needs niri
 ```
 
-New files are invisible to the flake until tracked or added with `git add -N`.
-CI evaluates x86_64-linux only; the automatic
-`<host>-supported-packages` checks reject packages whose platforms do not match
-the host OS. For refactors, compare evaluated behaviour before and after:
-system package names, important option values, and the `drvPath`s of
-devShells, checks, and the formatter.
+CI runs the flake check, the dotfile evaluation and the installer suite, on
+x86_64-linux only.
+The `<host>-supported-packages` checks reject packages that do not support the
+host's OS.
 
-## Adding a host
+For a refactor, evaluate `scripts/host-snapshot.nix` before and after in Bash,
+and explain every difference. No output counts only if the exit status is 0:
 
-Add `modules/machines/<name>/host.nix` with its `deferredModule` option and host
-identity; the base is composed only in `hosts.nix`. For NixOS, add
-`hardware.nix` and `disk.nix` (TODO device placeholder) under
-`modules/machines/<name>/`. Wire it in `hosts.nix` by copying the matching
-composition block, and add an agenix identity and TODO key to
-`secrets/secrets.nix` when needed.
+```bash
+set -o pipefail
+out=$(mktemp -d)
+snapshot() {
+  nix eval --impure --json --expr \
+    "import ./scripts/host-snapshot.nix (builtins.getFlake \"$1\")" | jq -S .
+}
+snapshot "git+file://$PWD?rev=$(git rev-parse HEAD)" > "$out/before.json" &&
+  snapshot "$PWD" > "$out/after.json" &&
+  diff -u "$out/before.json" "$out/after.json"
+```
+
+## Adding a NixOS host
+
+1. Add `modules/machines/<name>/host.nix` with its `deferredModule` option,
+   identity and selections, plus `hardware.nix` and `disk.nix` (TODO device
+   placeholder).
+2. Copy a composition block in `modules/hosts.nix` and choose its accounts.
+3. Add the host to the expected list in `tests/dotfiles.nix`.
+4. If it needs secrets, add an agenix identity and a TODO key to
+   `secrets/secrets.nix`.
 
 ## Agent skills
 
