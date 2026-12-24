@@ -107,7 +107,8 @@ the greeter's in `modules/features/desktop/`.
 
 ## The old dotfiles repository
 
-[drucedev/dotfiles](https://github.com/drucedev/dotfiles) still serves Völund,
-the work Mac, until it moves here. `dotfiles/darwin/`, `rex/` and
-`zsh/darwin/` are kept for that and installed nowhere yet. Until then, make a
-change to a shared file in both places. Last synced: `9cc34ed`.
+[drucedev/dotfiles](https://github.com/drucedev/dotfiles) is frozen at
+`b6dcae6`. Only Völund, the work Mac, still uses it, until it moves here.
+Make every change in this repository; Völund picks them up when it migrates.
+`dotfiles/darwin/`, `rex/` and `zsh/darwin/` are kept for that and installed
+nowhere yet.
