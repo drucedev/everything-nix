@@ -76,6 +76,10 @@ The owner confirmed Thor's Zsh switch at `7f19731`. Phase 5d selects
 eight new immutable links and five writable seeds from the unchanged
 `08cdcd2` import for Thor only. See [editor handoff and recovery](dotfiles.md#phase-5d-thor-editors-and-writable-settings).
 
+The owner confirmed Thor's editor switch at `3945c54`. Phase 5e adds
+ten desktop links and three writable XDG copies from `08cdcd2` on Thor.
+See [desktop handoff and recovery](dotfiles.md#phase-5e-thor-desktop-files).
+
 ## Dotfile inventory before cutover
 
 Source: `~/.dotfiles` at `08cdcd2adeb9880813e05b051c235b2d0002f74d`.
@@ -92,10 +96,8 @@ actual links independently before migrating; its Stow setup is optional.
 
 Phase 5 candidates to confirm before cutover:
 
-- Decide whether to seed writable `mimeapps.list` and `user-dirs.dirs`
-  to allow desktop applications to save local changes.
 - Keep Niri's `cfg/display.kdl` specific to Thor. Preserve executable modes
-  for `awww-start`, the macOS helpers and Cliamp launcher.
+  for the macOS helpers and Cliamp launcher.
 - Exclude Bilskirnir, agent-kit preferences and the Pi theme. Preserve the
   shell tests and original checkout. Never adopt links implicitly.
 - Before unstowing writable files, compare each live file to its imported
@@ -106,7 +108,10 @@ See ADRs 0014 and 0015 for the target ownership rules.
 At phase 5g, inventory adjacent `.stow-5*` backups on each host, including
 hidden files. Stow does not track renamed links. Verify each replacement
 and its backup target before asking the owner to retire any backups.
-Preserve the original checkout and local writable copies.
+Preserve the original checkout and local writable copies. Also check the
+empty unmanaged `~/.config/ghostty/config.ghostty` and
+`~/.local/share/applications/mimeapps.list` on Thor: content in either
+could change the managed settings.
 
 ## Gates
 

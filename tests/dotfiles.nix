@@ -14,10 +14,23 @@ let
         ".config/gh/config.yml"
         ".config/nvim/lazy-lock.json"
         ".config/zed/settings.json"
+        ".config/mimeapps.list"
+        ".config/user-dirs.dirs"
+        ".config/user-dirs.locale"
       ];
       expected = {
         Ivaldi = [ ];
         Thor = writable ++ [
+          ".config/environment.d/android.conf"
+          ".config/ghostty/config"
+          ".config/swaylock/config"
+          ".local/bin/awww-start"
+          ".local/share/applications/cliamp.desktop"
+          ".local/share/applications/x.desktop"
+          ".local/share/applications/zenmoney.desktop"
+          ".local/share/icons/hicolor/256x256/apps/zenmoney.png"
+          ".local/share/icons/hicolor/scalable/apps/cliamp.svg"
+          ".local/share/icons/hicolor/scalable/apps/x.svg"
           ".config/nvim/init.lua"
           ".config/nvim/lua/config/autocmds.lua"
           ".config/nvim/lua/config/keymaps.lua"
@@ -73,7 +86,11 @@ let
     ) actual.druce;
     assert builtins.all (
       f:
-      if f.target == ".zshenv" then
+      if f.target == ".config/ghostty/config" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/ghostty/config
+      else if f.target == ".config/swaylock/config" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/swaylock/config
+      else if f.target == ".zshenv" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/zsh/bootstrap/.zshenv
       else if f.target == ".config/zsh/.zshenv" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/zsh/common/.zshenv

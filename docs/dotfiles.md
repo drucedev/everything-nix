@@ -2,12 +2,57 @@
 
 Thor selects [CLI](../modules/users/druce/cli-files.nix),
 [Zsh](../modules/users/druce/zsh-files.nix),
-[Neovim](../modules/users/druce/neovim-files.nix) and
-[desktop app](../modules/users/druce/desktop-app-files.nix) files for Druce.
+[Neovim](../modules/users/druce/neovim-files.nix),
+[desktop app](../modules/users/druce/desktop-app-files.nix) and
+[desktop session](../modules/users/druce/desktop-session-files.nix) files for Druce.
 Ivaldi still has an empty manifest. No files are selected for the agent.
 File selections are independent of who owns the corresponding packages.
 
+## Phase 5e: Thor desktop files
+
+Start from the verified editor checkpoint (`3945c54`). Keep a working
+terminal open. Avoid logging out, locking the session or changing default
+apps and directories until verification finishes. No Niri reload is needed.
+
+| Files | Policy |
+| --- | --- |
+| Ghostty, swaylock, Android environment, executable `awww-start` | Read-only links |
+| Cliamp, X and Zenmoney launchers and their three icons | Read-only links |
+| `mimeapps.list`, `user-dirs.dirs`, `user-dirs.locale` | Seed once; future XDG changes stay local |
+
+From the repository root as Druce, without pulling between steps:
+
+```sh
+sudo nixos-rebuild build --flake .#Thor &&
+  bash scripts/handoff-desktop.sh &&
+  sudo nixos-rebuild switch --flake .#Thor &&
+  bash scripts/handoff-desktop.sh --verify
+```
+
+The script verifies the previous 23 links, checks all 13 incoming Stow
+links against the checkout and moves only those links to adjacent
+`.stow-5e` backups. If any check fails, stop and inspect before continuing.
+Verification expects 33 links and eight recorded seeds. It checks the
+wallpaper helper's executable bit and the three new copies against their
+initial contents, not the contents of the five earlier writable files.
+After verification, run `ghostty +validate-config`: a second window reuses
+the settings the running process already loaded. Then check launcher icons
+and default browser selection. The nine Niri files remain under Stow.
+
+For a partial handoff before switching, restore moved backups only where
+the original names are absent. After a switch, inspect the service and
+journal first. If rollback is necessary and the previous generation is the
+verified `3945c54` system, use `sudo nixos-rebuild switch --rollback`.
+Otherwise rebuild from a clean checkout of `3945c54`. Confirm the ten new
+managed links are gone before restoring those backups with
+`mv -nT "$link.stow-5e" "$link"`. Never replace an intervening file or
+dangling link. Keep writable copies and their backups; rollback does not
+remove or restore them. To reapply after a completed handoff, move only
+restored Stow links aside again and switch without rerunning the handoff.
+
 ## Phase 5d: Thor editors and writable settings
+
+Use checkout `3945c54` for this step, not a later revision.
 
 Start from the verified Zsh checkpoint (`7f19731`). Close Neovim, Zed,
 btop and Cliamp and pause any GitHub CLI configuration edits. Keep these

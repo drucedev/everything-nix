@@ -47,16 +47,18 @@ git clone <repo-url> "$HOME/everything-nix"
 
 For an existing Stow setup, use the matching Git revision for each handoff:
 [CLI](dotfiles.md#phase-5b-thor-cli-files) at `5a3c944`,
-[Zsh](dotfiles.md#phase-5c-thor-zsh) at `7f19731`, then
-[editors and writable settings](dotfiles.md#phase-5d-thor-editors-and-writable-settings).
+[Zsh](dotfiles.md#phase-5c-thor-zsh) at `7f19731`,
+[editors and writable settings](dotfiles.md#phase-5d-thor-editors-and-writable-settings)
+at `3945c54`, then [desktop files](dotfiles.md#phase-5e-thor-desktop-files).
 
-On a **fresh install**, skip the handoffs. Nix supplies all files formerly
-in `common` and the Linux Zsh additions. Install only the remaining Linux
-files from the original dotfiles checkout at `08cdcd2`. Inspect the dry
-run first, then repeat without `--simulate` if it shows no conflicts.
+On a **fresh install**, skip the handoffs. Only Niri still needs Stow. Do
+this before the first Niri login, which can create a conflicting default.
+From the original dotfiles checkout at `08cdcd2`, inspect the dry run,
+then repeat without `--simulate` if it shows no conflicts:
 
 ```sh
-stow --simulate --verbose --no-folding -t "$HOME" --ignore='(^|/)zsh$' linux
+mkdir -p "$HOME/.config/niri"
+stow --simulate --verbose --no-folding -d "$PWD/linux/.config" -t "$HOME/.config/niri" niri
 ```
 
 ## Signing key
