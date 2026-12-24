@@ -92,6 +92,11 @@ nix flake update   # a GitHub Action also does this daily
 `uu-thor` pulls, rebuilds, runs `agentik update`, and runs `needs-reboot` in
 one step.
 
+Nothing cleans Thor's Nix store automatically, so it never competes with a
+game. Run `nixgc` when you want the space back: it keeps the ten newest
+system generations, deletes what is unused and links duplicate files.
+`nixgc-ivaldi` does the same on Ivaldi.
+
 ## T3 Code mobile
 
 Thor pins T3 Code to TCP `3773` (`T3CODE_PORT`) and opens it on the Wi-Fi

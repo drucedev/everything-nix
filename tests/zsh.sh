@@ -73,6 +73,8 @@ check "non-interactive shell points Docker at the config home once it exists" \
 if [[ $OS_PACKAGE == linux ]]; then
   ln -s "$sources/thor/rebuild.zsh" "$dest/"
   check "Linux sandbox loads Thor rebuild aliases" "uu-thor && uu-ivaldi" "$(zval -dic '${aliases[uu]}')"
+  check "Linux sandbox loads the remote cleanup alias" "ssh -t druce@ivaldi.lan zsh -ic nixgc" \
+        "$(zval -dic '${aliases[nixgc-ivaldi]}')"
 fi
 
 # nixgc with stubs for sudo, nix-env and nix-collect-garbage. The nix-env stub
@@ -96,6 +98,10 @@ cat > "$stubs/nix-collect-garbage" <<'EOF'
 #!/usr/bin/env bash
 echo '[nix-collect-garbage]' >> "$NIXGC_CALLS"
 EOF
+cat > "$stubs/nix-store" <<'EOF'
+#!/usr/bin/env bash
+echo "[nix-store $*]" >> "$NIXGC_CALLS"
+EOF
 chmod +x "$stubs"/*
 
 # nixgc is defined only when nix-env is on PATH at startup.
@@ -103,7 +109,7 @@ chmod +x "$stubs"/*
   NIXGC_STUBS="$stubs" zsh -ic '
     function sudo {
       case "$1" in
-        nix-env|nix-collect-garbage) "$NIXGC_STUBS/$1" "${@:2}" ;;
+        nix-env|nix-collect-garbage|nix-store) "$NIXGC_STUBS/$1" "${@:2}" ;;
         *) return 1 ;;
       esac
     }
@@ -113,7 +119,8 @@ chmod +x "$stubs"/*
 check "nixgc keeps 10 generations including the current one" \
       "[-p][/nix/var/nix/profiles/system][--delete-generations][1][2][4][5][6]" \
       "$(sed -n '/--delete-generations/p' "$calls")"
-check "nixgc collects garbage after deleting" "[nix-collect-garbage]" "$(tail -n 1 "$calls")"
+check "nixgc collects garbage, then links duplicates" \
+      "[nix-collect-garbage][nix-store --optimise]" "$(tail -n 2 "$calls" | tr -d '\n')"
 
 if (( failures )); then
   echo "$failures check(s) FAILED"

@@ -106,6 +106,9 @@ nixos-rebuild switch --flake .#Ivaldi \
 nix flake update   # a GitHub Action also does this daily
 ```
 
+Ivaldi cleans its Nix store every night, deleting generations older than
+seven days. `nixgc-ivaldi` on Thor runs a cleanup right away.
+
 If Ivaldi rejects a path as lacking a signature, Thor built it before the
 signing key existed. Sign the closure, then rerun the rebuild:
 
