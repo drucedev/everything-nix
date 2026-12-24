@@ -251,6 +251,10 @@ The 56 tracked native files in `dotfiles/` come from
 The original checkout retains its history. The import is a snapshot, not
 a live mirror. Recheck changes there before handing off each group.
 
+Völund still uses that checkout, so it keeps changing. Last synced:
+`9cc34ed`, which added Docker settings to the shared `.zshenv` and to
+`darwin.zsh`. No Linux file changed between the two revisions.
+
 - `zsh/bootstrap/` supplies the home-level entry point; `zsh/common/` and
   the platform directory supply the XDG files.
 - `niri/outputs/thor.kdl` belongs only to Thor. Its eventual destination is

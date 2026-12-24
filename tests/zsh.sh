@@ -28,10 +28,11 @@ for source in "$sources/common/".z* "$sources/common/"*.zsh "$sources/$OS_PACKAG
   ln -s "$source" "$dest/"
 done
 
-# The caller's shell exports XDG_* and ZDOTDIR; a fresh login would not.
+# The caller's shell exports XDG_*, ZDOTDIR and DOCKER_CONFIG; a fresh login
+# would not.
 sandbox_env=(env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME \
                 -u XDG_CACHE_HOME -u XDG_BIN_HOME -u ZDOTDIR -u BROWSER \
-                HOME="$SANDBOX_HOME")
+                -u DOCKER_CONFIG HOME="$SANDBOX_HOME")
 
 # zval <zsh flags> <zsh expression>: the expression's value in a fresh sandboxed
 # shell. A marker separates it from any startup noise; a failing shell prints
@@ -63,6 +64,11 @@ check "interactive shell loads the alias module" 1 "$(zval -ic '$+aliases[v]')"
 check "interactive shell keeps history in the state home" \
       "$SANDBOX_HOME/.local/state/zsh/history" "$(zval -ic '$HISTFILE')"
 check "interactive shell sources the $OS_PACKAGE extra" "$BROWSER_CMD" "$(zval -ic '$BROWSER')"
+check "non-interactive shell keeps Docker's default config dir until it is moved" "" \
+      "$(zval -c '$DOCKER_CONFIG')"
+mkdir -p "$SANDBOX_HOME/.config/docker"
+check "non-interactive shell points Docker at the config home once it exists" \
+      "$SANDBOX_HOME/.config/docker" "$(zval -c '$DOCKER_CONFIG')"
 
 if [[ $OS_PACKAGE == linux ]]; then
   ln -s "$sources/thor/rebuild.zsh" "$dest/"

@@ -7,5 +7,8 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_BIN_HOME="$HOME/.local/bin" # de facto standard (systemd), not in the formal spec
 
+# Docker has no XDG support; opt in per machine by moving ~/.docker here
+[[ -d "$XDG_CONFIG_HOME/docker" ]] && export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
+
 # proton-pass-cli: use the system keyring via Secret Service on Linux
 [[ "$OSTYPE" == linux* ]] && export PROTON_PASS_LINUX_KEYRING=dbus

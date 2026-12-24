@@ -26,6 +26,8 @@ fi
 
 # Colima's Docker socket (under XDG_CONFIG_HOME, since that is set). The
 # docker CLI finds it via its context, but jooq-docker only reads DOCKER_HOST.
+# Testcontainers bind-mounts the socket into Ryuk, so it needs the VM path.
 if (( $+commands[colima] )); then
   export DOCKER_HOST="unix://$XDG_CONFIG_HOME/colima/default/docker.sock"
+  export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 fi
