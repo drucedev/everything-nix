@@ -72,6 +72,7 @@ in
       pkgs: with pkgs; [
         fd
         ripgrep
+        sd
         ffmpeg
         tree-sitter
         gcc
