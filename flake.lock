@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798116008,
-        "narHash": "sha256-XZUlJWZI9Ray4W8FosdG6mwlXSEnUDIX1+gTvOcHtms=",
+        "lastModified": 1798127015,
+        "narHash": "sha256-quc+hB28Y3kJ3CJX3Oec41QmW0XNB7YQ2up1g/ZVkX4=",
         "owner": "drucedev",
         "repo": "agent-kit",
-        "rev": "6a2e4a22aec1065f8fd26c348e878e38798e60b5",
+        "rev": "1c59b1363a28cf458da440a3d6f9ae58e094e017",
         "type": "github"
       },
       "original": {
@@ -152,11 +152,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798116058,
-        "narHash": "sha256-yU2xlJ2rlwHY1erG2Qbt0iKq0lv/TW9/jiAvmA0sEvw=",
+        "lastModified": 1798172043,
+        "narHash": "sha256-ZIWTNtkjGDssqZejPGIofWUJs6u7cDaFMKiiDrAJ0fg=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "ba4eb6dca862e9fb2bbf1aaeaa28289cdee6dbaa",
+        "rev": "b23a97455a0312e0590c8d523efc556b67873147",
         "type": "github"
       },
       "original": {
