@@ -12,8 +12,4 @@ in
     ivaldi
     druce
   ];
-  "authelia-users.age".publicKeys = [
-    ivaldi
-    druce
-  ];
 }

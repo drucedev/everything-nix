@@ -114,6 +114,11 @@ Remove the USB, then `ssh druce@ivaldi.lan` from Thor.
 Druce's shell, Neovim and CLI [dotfiles](dotfiles.md) are already in place,
 plugins included.
 
+Finish Home Assistant's onboarding as soon as `https://ha.home.druce.dev`
+loads, before [joining the tailnet](#tailscale): until then, anyone who can
+reach it can create the owner account. Then create an account for each person
+and enable multi-factor authentication in each profile.
+
 ## Rebuild and update
 
 Rebuild from Thor's checkout. Thor builds and signs the system, then copies it
@@ -198,56 +203,34 @@ as `ssh druce@ivaldi` from any tailnet device with MagicDNS. The
 
 ## Home lab
 
-Caddy serves `*.home.druce.dev` on 443, on the LAN and over the tailnet, behind
-an Authelia login except for Home Assistant and T3 Code, which use their own
-([ADR 12](adr/0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
-Before the first rebuild with it:
+Caddy serves `home.druce.dev` and `*.home.druce.dev` on 443, on the LAN and
+over the tailnet ([ADR 12](adr/0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
+There is no shared login; services that need one bring their own
+([ADR 19](adr/0019-leave-home-lab-logins-to-each-service.md)).
+A reinstall keeps the DNS records and the re-encrypted secret. To set them up
+from scratch, before the install:
 
 1. In deSEC, create the domain `home.druce.dev` with the records
    `@ A 192.168.1.5` and `* A 192.168.1.5`, and a token limited to that
    domain.
 2. In Namecheap's Advanced DNS for `druce.dev`, add NS records for host
    `home` pointing to `ns1.desec.io` and `ns2.desec.org`.
-3. Create the two secrets from Thor:
+3. Create the secret from Thor:
 
    ```sh
    cd secrets
    nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e desec.age
    # DESEC_TOKEN=<token>
-   nix run nixpkgs#authelia -- crypto hash generate argon2
-   nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e authelia-users.age
    ```
 
-   `authelia-users.age` holds one entry per person; each person generates
-   their own digest:
-
-   ```yaml
-   users:
-     druce:
-       displayname: Druce
-       password: "<argon2 digest>"
-       email: contact@druce.dev
-     <wife>:
-       displayname: <Name>
-       password: "<argon2 digest>"
-       email: <email>
-   ```
-
-After the rebuild, approve the `192.168.1.5/32` route for Ivaldi in the
-Tailscale admin console. Open `https://home.druce.dev`, log in, and register
-a passkey or TOTP; the verification code is in
-`/var/lib/authelia-main/notifications.txt` (`sudo cat`).
-
-Home Assistant runs at `https://ha.home.druce.dev` with its own login, not
-Authelia's, so the companion app works. Finish onboarding there, create an
-account for each person, and enable multi-factor authentication in each
-profile.
+Once Ivaldi is on the tailnet, approve its `192.168.1.5/32` route in the
+Tailscale admin console and open `https://home.druce.dev`.
 
 To add a service, give it its own module under
-`modules/machines/ivaldi/services/`, like
-`homepage.nix`: run it on a local port and add a Caddy virtual host with
-`useACMEHost = "home.druce.dev"` and `import authelia` before
-`reverse_proxy`.
+`modules/machines/ivaldi/services/`, like `homepage.nix`: run it on a local
+port and add a Caddy virtual host with `useACMEHost = "home.druce.dev"` and
+`reverse_proxy`. If it holds credentials or can control something and has no
+login of its own, add Caddy's `basic_auth` before `reverse_proxy`.
 
 ## Secrets
 

@@ -2,7 +2,8 @@
 
 Date: 2026-12-06
 
-Status: Accepted
+Status: Accepted, except the Authelia login, which
+[ADR 19](0019-leave-home-lab-logins-to-each-service.md) removes
 
 ## Context
 

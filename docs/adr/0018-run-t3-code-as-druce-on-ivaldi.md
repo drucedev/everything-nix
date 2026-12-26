@@ -20,7 +20,6 @@ in an account that is nobody's, apart from Druce's own.
   `t3 service protect` would write, tied to Druce's pinned UID.
 - T3 Code listens on loopback and is reached at `https://t3.home.druce.dev`
   through Caddy ([ADR 12](0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
-  It skips Authelia, whose login page T3's phone and desktop apps cannot pass;
   T3's pairing is the login.
 - `NoNewPrivileges` stays on the service, so `sudo` does not work in T3's
   terminals and agents.
@@ -37,6 +36,7 @@ in an account that is nobody's, apart from Druce's own.
 - `NoNewPrivileges` prevents accidents, not attacks: a process can start another
   through Druce's user manager without it.
 - Local processes reach the services behind Caddy directly on loopback and so
-  bypass Authelia. Keep credentials out of services without their own login.
+  bypass any login Caddy adds. Keep credentials out of services without their
+  own login.
 - `https://t3.home.druce.dev` is down while Caddy or its certificate is broken;
   SSH still works.

@@ -5,7 +5,6 @@
     services.caddy.virtualHosts."unifi.home.druce.dev" = {
       useACMEHost = "home.druce.dev";
       extraConfig = ''
-        import authelia
         reverse_proxy https://192.168.1.1 {
           header_up Host {hostport}
           transport http {
