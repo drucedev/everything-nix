@@ -15,6 +15,5 @@ ADR 0015.
 ## Consequences
 
 The same shell and development tools belong to Druce's profile on Thor and to the
-system on Ivaldi. The latter's lingering T3 service searches the system
-path, not Druce's profile (ADR 0007). Profile selection controls discovery
+system on Ivaldi, where root uses them too. Profile selection controls discovery
 in a session, not access to world-readable programs in the Nix store.

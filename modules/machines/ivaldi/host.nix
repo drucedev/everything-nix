@@ -15,7 +15,6 @@ in
 
   config.nixos.ivaldi = lib.mkMerge [
     config.nixos.features.development
-    config.nixos.features.t3codeAccess
     config.users.druce.cliFiles
     config.users.druce.zshFiles
     config.users.druce.neovimFiles
@@ -30,8 +29,6 @@ in
           ++ packages.shell pkgs
           ++ packages.development pkgs
           ++ packages.serverAgents pkgs;
-
-        fleet.t3codeAccess.lanInterface = "enp1s0";
 
         boot.loader.systemd-boot.enable = true;
         boot.loader.efi.canTouchEfiVariables = true;

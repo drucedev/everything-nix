@@ -4,7 +4,7 @@
   config.nixos.ivaldi =
     { config, ... }:
     let
-      uid = toString config.users.users.agent.uid;
+      uid = toString config.users.users.druce.uid;
     in
     {
       systemd.user.units."init.scope" = {

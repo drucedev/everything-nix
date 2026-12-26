@@ -87,8 +87,6 @@ let
       };
       service = valid.systemd.services.fleet-dotfiles-druce.serviceConfig;
     in
-    assert !(host.config.fleet.dotfiles.users ? agent);
-    assert !(host.config.systemd.services ? fleet-dotfiles-agent);
     assert builtins.attrNames actual == [ "druce" ];
     assert
       builtins.sort builtins.lessThan (map (f: f.target) actual.druce)

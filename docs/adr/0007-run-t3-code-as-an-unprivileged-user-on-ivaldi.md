@@ -2,7 +2,7 @@
 
 Date: 2026-11-22
 
-Status: Accepted
+Status: Superseded by [ADR 18](0018-run-t3-code-as-druce-on-ivaldi.md)
 
 ## Context
 

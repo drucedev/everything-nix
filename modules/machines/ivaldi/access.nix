@@ -9,18 +9,13 @@
     {
       users.users.druce.openssh.authorizedKeys.keys = [ thorKey ];
 
-      users.users.agent.openssh.authorizedKeys.keys = [ thorKey ];
-
       services.openssh = {
         enable = true;
         settings = {
           PasswordAuthentication = false;
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "no";
-          AllowUsers = [
-            "druce"
-            "agent"
-          ];
+          AllowUsers = [ "druce" ];
           MaxAuthTries = 3;
           LoginGraceTime = 30;
         };

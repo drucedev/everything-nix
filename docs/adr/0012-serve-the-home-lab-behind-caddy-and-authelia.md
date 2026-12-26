@@ -24,8 +24,7 @@ tailnet, but not from the internet.
   minutes for the challenge record instead of its 2-minute default.
 - Caddy terminates TLS on 443 (LAN and tailnet only) with the lego
   certificate and proxies each service by host name.
-- Authelia is the login: every host under the domain requires two factors
-  through Caddy's `forward_auth`, and apps with OIDC can use it later. Users
+- Authelia is the default login: hosts require two factors through Caddy's `forward_auth`, and apps with OIDC can use it later. Users
   live in the agenix secret `authelia-users.age`; password reset is off.
 - Authelia's JWT secret and storage encryption key are generated on Ivaldi on
   first start and never leave it.
@@ -34,6 +33,8 @@ tailnet, but not from the internet.
 - Home Assistant at `ha.home.druce.dev` skips Authelia and uses its own login,
   because the companion app cannot pass `forward_auth`. Enable its MFA per
   user.
+- T3 Code at `t3.home.druce.dev` skips Authelia for the same reason and relies
+  on its pairing ([ADR 18](0018-run-t3-code-as-druce-on-ivaldi.md)).
 - `unifi.home.druce.dev` proxies the UniFi gateway at `192.168.1.1` behind
   Authelia. Caddy skips verifying the gateway's self-signed certificate; the
   hop stays on the LAN. Caddy passes the client's `Host` and speaks HTTP/1.1

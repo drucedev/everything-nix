@@ -52,8 +52,6 @@ shared options and never import one another.
 - Dotfiles are read-only links, or `writable` copies seeded once when an
   application rewrites them. Update the expected list in
   `tests/dotfiles.nix` with every change. No Home Manager or Stow (ADR 15).
-- Ivaldi's T3 service only sees the system path, so its tools stay in
-  `environment.systemPackages` (ADR 7).
 
 ## Inputs
 

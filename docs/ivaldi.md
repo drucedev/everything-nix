@@ -1,21 +1,20 @@
 # Install Ivaldi
 
 Start with [host.nix](../modules/machines/ivaldi/host.nix) for machine defaults.
-Ivaldi selects the [development](../modules/features/development.nix) and
-[T3 firewall](../modules/features/t3code-access.nix) features, not the
-workstation profile.
+Ivaldi selects the [development](../modules/features/development.nix) feature,
+not the workstation profile.
 The [machine directory](../modules/machines/ivaldi/) also holds
-access, agent runtime, resource limits and home-lab services.
+access, resource limits, T3 Code and home-lab services.
 See [shared NixOS settings](../modules/platforms/nixos/) and
 [package definitions](../modules/packages.nix).
 
 Headless NixOS home server, x86_64-linux: UEFI, GPT with an ESP, systemd-boot.
-Ivaldi installs the shell tools system-wide so Druce, root and the agent
-can all use bat, lsd, fzf, zoxide, fastfetch, Starship, btop and
+Ivaldi installs the shell tools system-wide so Druce and root
+can both use bat, lsd, fzf, zoxide, fastfetch, Starship, btop and
 Neovim. No Cliamp, Proton Pass CLI or Zed is selected.
 Development tools, `tmux`, `age`, Pi, Claude Code, Open Code Review (`ocr`),
 Agent Kit's `agentik`, and the T3 Code server (`t3`) with its provider CLIs
-stay system-wide for the agent service and SSH sessions.
+stay system-wide for the T3 service and SSH sessions.
 
 ## Before the installer
 
@@ -30,7 +29,7 @@ stay system-wide for the agent service and SSH sessions.
 2. Reserve Ivaldi's wired MAC address in the UniFi Gateway (Client Devices →
    Settings → Fixed IP Address). The live USB and the installed system share
    the address. Add a UniFi Local DNS Record (Settings → Policy Table → DNS)
-   mapping `ivaldi.lan` to it. The firewall opens SSH and T3 only on the wired
+   mapping `ivaldi.lan` to it. The firewall opens SSH and HTTPS only on the wired
    interface, `enp1s0`, and the tailnet interface, `tailscale0`.
 
 3. SSH is key-only, with Thor's key already in
@@ -120,7 +119,7 @@ plugins included.
 Rebuild from Thor's checkout. Thor builds and signs the system, then copies it
 over SSH. Thor's shell aliases pull first: `uu-ivaldi`, `uu-thor`, and `uu`
 for both. After a successful switch, each alias runs `agentik update` on its
-host (as `agent` on Ivaldi), then `needs-reboot`, which reports whether the
+host, then `needs-reboot`, which reports whether the
 kernel, initrd, or kernel modules changed since boot.
 
 ```sh
@@ -147,50 +146,45 @@ This flake owns `t3`; skip the upstream `curl | sh` installer and never run it
 as root. `nixos-rebuild` updates the command, while `t3 update` updates the
 server runtime that `t3 service install` pins under `~/.t3`.
 
-T3 and every agent it starts run as the unprivileged `agent` user
-([ADR 7](adr/0007-run-t3-code-as-an-unprivileged-user-on-ivaldi.md)), never as
-`druce`. Log in as `agent` directly from Thor; the SSH session is a full
-login session, so `systemctl --user` works:
+T3 and every agent it starts run as `druce`
+([ADR 18](adr/0018-run-t3-code-as-druce-on-ivaldi.md)). The user service keeps
+running after logout and starts at boot. `sudo` does not work in T3's terminals;
+use an SSH session.
 
-```sh
-ssh agent@ivaldi.lan
-```
-
-The lingering user service keeps running after logout and starts at boot.
-Do agent work in that session. Druce cannot read `/home/agent`, and `agent`
-cannot use `sudo`.
-TCP `3773` is open for pairing over the LAN and the tailnet; T3 Connect does not
-need it, so keep it unforwarded on the router.
-
-In the `agent` session, authenticate at least one provider before starting a
-thread:
+T3 listens on Ivaldi only, and Caddy serves it at `https://t3.home.druce.dev`,
+so finish the [home lab](#home-lab) setup first. Then set it up over SSH as
+`druce`, authenticating at least one provider before starting a thread:
 
 ```sh
 claude auth login
 codex login
-gh auth login          # fine-grained token, so agents can open pull requests
+gh auth login -p ssh   # lets agents push and open pull requests as you
+ssh -T git@github.com  # check and accept GitHub's host key once
 pi                     # then /login, for Pi as a provider
 agentik install -a     # Agent Kit; rerun `agentik update` after rebuilds
 
-t3 up --lan            # LAN access; installs the service
-t3 pair                # pair Thor's app or the phone at http://ivaldi.lan:3773
+t3 service install     # installs and starts the service
+t3 pair                # pair a device; enter the code at https://t3.home.druce.dev
 # t3 up --connect      # optional remote access through T3 Connect
 t3 status
 t3 service status
 ```
+
+A device that is already paired only needs the address added under **Settings →
+Environments → Add route**.
 
 With T3 Connect, sign in to the same account on the phone or Thor's desktop app
 and choose the Ivaldi environment.
 
 T3's headless Chrome runs through nix-ld instead of `t3 browser setup`. If a
 browser tab names a missing library, add it to `programs.nix-ld.libraries`
-in `modules/machines/ivaldi/agent.nix` and rebuild.
+in `modules/machines/ivaldi/services/t3code.nix` and rebuild.
 Keep the browser sandbox on unless it is itself the blocker
 (`T3CODE_SERVER_BROWSER_SANDBOX=0`).
 
 ## Tailscale
 
-Ivaldi joins the tailnet for SSH and T3 from anywhere
+Ivaldi joins the tailnet for SSH and its web services from anywhere
 ([ADR 11](adr/0011-reach-hosts-over-tailscale.md)). After the first rebuild
 with Tailscale, log in once as druce and open the printed URL:
 
@@ -199,14 +193,13 @@ sudo tailscale up
 ```
 
 In the Tailscale admin console, disable key expiry for Ivaldi. Then reach it
-as `ssh druce@ivaldi`, `ssh agent@ivaldi`, or `http://ivaldi:3773` from any
-tailnet device with MagicDNS. Pair the phone's T3 app over the tailnet with
-`t3 pair` in an agent session.
+as `ssh druce@ivaldi` from any tailnet device with MagicDNS. The
+[home lab](#home-lab) and T3 Code keep their usual addresses.
 
 ## Home lab
 
-Caddy serves `*.home.druce.dev` on 443 behind an Authelia login, on the LAN
-and over the tailnet
+Caddy serves `*.home.druce.dev` on 443, on the LAN and over the tailnet, behind
+an Authelia login except for Home Assistant and T3 Code, which use their own
 ([ADR 12](adr/0012-serve-the-home-lab-behind-caddy-and-authelia.md)).
 Before the first rebuild with it:
 

@@ -14,7 +14,7 @@ files, without Home Manager.
 
 Keep native files by application under `dotfiles/`, outside automatic module
 discovery. Select by machine and account, not by OS alone: Ivaldi should not
-get Zed or Cliamp, and its agent must not inherit Druce's home files.
+get Zed or Cliamp.
 Keep machine display data independent of personal styling.
 
 Use one shared implementation with platform-specific activation running file
