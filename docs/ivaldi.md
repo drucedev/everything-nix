@@ -30,8 +30,8 @@ stay system-wide for the agent service and SSH sessions.
 2. Reserve Ivaldi's wired MAC address in the UniFi Gateway (Client Devices →
    Settings → Fixed IP Address). The live USB and the installed system share
    the address. Add a UniFi Local DNS Record (Settings → Policy Table → DNS)
-   mapping `ivaldi.lan` to it. SSH and T3 listen only on the wired interface,
-   `enp1s0`.
+   mapping `ivaldi.lan` to it. The firewall opens SSH and T3 only on the wired
+   interface, `enp1s0`, and the tailnet interface, `tailscale0`.
 
 3. SSH is key-only, with Thor's key already in
    `modules/machines/ivaldi/access.nix`. Add
@@ -63,9 +63,29 @@ whole-disk `/dev/disk/by-id` entry, never a `-partN` one, then confirm:
 nix eval --raw .#nixosConfigurations.Ivaldi.config.disko.devices.disk.main.device
 ```
 
-Install with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere).
-It builds on Thor and copies the closure, so nothing compiles on Ivaldi. Skip
-the reboot phase to set `druce`'s password first:
+The install erases Ivaldi's age identity, and without one the first boot cannot
+decrypt its secrets. Create a new identity on Thor:
+
+```sh
+extra=$(mktemp -d)
+install -d -m 0755 "$extra/var" "$extra/var/lib"
+install -d -m 0700 "$extra/var/lib/agenix"
+nix shell nixpkgs#age -c \
+  age-keygen -pq=false -o "$extra/var/lib/agenix/age-key"
+```
+
+`-pq=false` matters: age cannot encrypt one secret to both a post-quantum key
+and Thor's SSH key. Replace the `ivaldi` key in `secrets/secrets.nix` with the
+public key it prints, then re-encrypt every secret to it:
+
+```sh
+(cd secrets && nix run github:ryantm/agenix -- -r -i ~/.ssh/id_thor)
+```
+
+In the same shell, install with
+[nixos-anywhere](https://github.com/nix-community/nixos-anywhere). It builds on
+Thor and copies the closure, so nothing compiles on Ivaldi. Skip the reboot
+phase to set `druce`'s password first:
 
 ```sh
 # WARNING: erases the disk configured in modules/machines/ivaldi/disk.nix
@@ -73,6 +93,7 @@ the reboot phase to set `druce`'s password first:
 nix run github:nix-community/nixos-anywhere -- \
   --flake .#Ivaldi --build-on local --phases disko,install \
   --ssh-option HostKeyAlias=ivaldi-installer \
+  --extra-files "$extra" \
   --generate-hardware-config nixos-generate-config /tmp/ivaldi-hardware.nix \
   --target-host nixos@<ivaldi-ip>
 
@@ -83,7 +104,9 @@ ssh -o HostKeyAlias=ivaldi-installer nixos@<ivaldi-ip> \
 ```
 
 Merge `/tmp/ivaldi-hardware.nix` into `modules/machines/ivaldi/hardware.nix`
-when it differs, and commit. The root password stays unset; `sudo` covers it.
+when it differs, and commit it with the re-encrypted secrets. Then delete
+Thor's copy of the identity with `rm -r "$extra"`. The root password stays
+unset; `sudo` covers it.
 
 ## First boot
 
@@ -136,8 +159,8 @@ ssh agent@ivaldi.lan
 The lingering user service keeps running after logout and starts at boot.
 Do agent work in that session. Druce cannot read `/home/agent`, and `agent`
 cannot use `sudo`.
-TCP `3773` is open for LAN pairing only; T3 Connect does not need it, so keep it
-unforwarded on the router.
+TCP `3773` is open for pairing over the LAN and the tailnet; T3 Connect does not
+need it, so keep it unforwarded on the router.
 
 In the `agent` session, authenticate at least one provider before starting a
 thread:
@@ -145,7 +168,6 @@ thread:
 ```sh
 claude auth login
 codex login
-agent login            # Cursor (binary: cursor-agent)
 gh auth login          # fine-grained token, so agents can open pull requests
 pi                     # then /login, for Pi as a provider
 agentik install -a     # Agent Kit; rerun `agentik update` after rebuilds
@@ -193,7 +215,7 @@ Before the first rebuild with it:
    domain.
 2. In Namecheap's Advanced DNS for `druce.dev`, add NS records for host
    `home` pointing to `ns1.desec.io` and `ns2.desec.org`.
-3. Set up agenix (below), then create the two secrets from Thor:
+3. Create the two secrets from Thor:
 
    ```sh
    cd secrets
@@ -237,12 +259,10 @@ To add a service, give it its own module under
 ## Secrets
 
 Secrets live in `secrets/`, encrypted to Ivaldi's age key and druce's Thor SSH
-key. Generate the key, paste the public key under `ivaldi` in
-`secrets/secrets.nix`, then edit a secret from that directory:
+key. [Installing](#install-from-thor) creates the age key. Edit a secret from
+that directory:
 
 ```sh
-sudo age-keygen -o /var/lib/agenix/age-key
-sudo age-keygen -y /var/lib/agenix/age-key
 cd secrets
 nix run github:ryantm/agenix -- -i ~/.ssh/id_thor -e mysecret.age
 ```
