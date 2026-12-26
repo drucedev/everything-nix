@@ -232,6 +232,35 @@ port and add a Caddy virtual host with `useACMEHost = "home.druce.dev"` and
 `reverse_proxy`. If it holds credentials or can control something and has no
 login of its own, add Caddy's `basic_auth` before `reverse_proxy`.
 
+## Pi Roam
+
+[Pi Roam](https://pi.dev/roam) is the family assistant at
+`https://roam.home.druce.dev`. It runs in the `roam` container, which reaches
+the internet but not the home network, the tailnet, or anything else on Ivaldi
+([ADR 20](adr/0020-run-pi-roam-in-a-container.md)). This repository only
+installs it; models, search, people and instructions are set in its UI.
+
+Get a one-time owner link, valid for ten minutes, and open the `https` one:
+
+```sh
+ssh -t druce@ivaldi.lan sudo systemd-run -M roam -qP -p User=family \
+  /run/current-system/sw/bin/pi-roam --public-host roam.home.druce.dev
+```
+
+Never open a shell as `family` with `nixos-container run`: it runs outside the
+container's network limits, with startup files the agents can change.
+
+Then add `roam.home.druce.dev` under **Public address**, so invite links use it.
+
+Its data and files are in `/var/lib/nixos-containers/roam/home/family`. Nothing
+backs them up yet.
+
+A GitHub Action picks up new versions every night, and the next rebuild installs
+them. To update by hand, download the
+[release manifest](https://dl.earendil.com/pi-roam/stable/manifest.json) to
+`packages/pi-roam/manifest.json` and rebuild. For logs, run
+`sudo nixos-container run roam -- journalctl -u pi-roam`.
+
 ## Secrets
 
 Secrets live in `secrets/`, encrypted to Ivaldi's age key and druce's Thor SSH

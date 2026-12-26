@@ -33,6 +33,7 @@ shared options and never import one another.
 | `modules/features/` | Opt-in capabilities (`nixos.features.<name>`) |
 | `modules/users/<name>/` | Account, personal packages and dotfile selections (`users.<name>.<part>`) |
 | `modules/packages.nix` | Package groups and overrides (`packageSets`), as functions of the host's `pkgs` |
+| `packages/<name>/` | Packages that no input provides, not auto-imported |
 | `modules/dotfiles/`, `scripts/dotfiles.py` | Dotfile options, service and installer |
 | `dotfiles/<app>/` | Native configuration files, not auto-imported |
 | `modules/flake/` | Checks, dev shell, formatter, systems |

@@ -1,0 +1,39 @@
+# 20. Run Pi Roam in a container on Ivaldi
+
+Date: 2026-12-26
+
+Status: Accepted
+
+## Context
+
+Pi Roam is a family assistant for Druce and his wife, not a tool for working on
+Ivaldi. Its agents run commands and read the web, so a misled agent could do
+whatever its account can. T3 Code runs as `druce`
+([ADR 18](0018-run-t3-code-as-druce-on-ivaldi.md)), which is too much here.
+Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
+
+## Decision
+
+- Run one shared Pi Roam in a NixOS container with its own user namespace and
+  network. Caddy serves it, and its own sign-in is the login.
+- The container reaches the internet but no private or tailnet address, and
+  cannot open connections to Ivaldi. It uses
+  public DNS servers because it cannot reach the router.
+- The service cannot use the host's Nix daemon, which would build outside those
+  network limits.
+- Install only. Models, keys, search, people and instructions are set in Pi
+  Roam's UI, so they are not in this public repository.
+- Package Pi's official release files in `packages/pi-roam`, pinned by the
+  hashes in the release manifest. A community flake was rejected because it
+  adds a third party whose code would update automatically.
+- `pi` stays on llm-agents, which has the same version prebuilt.
+
+## Consequences
+
+- Profiles in Pi Roam separate chats, not files: all agents run as one user, and
+  the owner can open everything.
+- Keys entered in the UI are in the container, where agents run as the same user.
+  Give them spending limits.
+- The container can read the host's Nix store, so secrets must never be in it.
+- Pi Roam is alpha. The nightly update only checks that a new version builds and
+  starts its command, so its data needs backups.
