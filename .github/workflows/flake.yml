@@ -1,4 +1,4 @@
-name: Bump flake.lock
+name: Bump flake.lock and Pi Roam
 on:
   schedule:
     - cron: 0 0 * * *
@@ -26,5 +26,21 @@ jobs:
           commit_author: Flake Bot <actions@github.com>
           branch: main
           file_pattern: flake.lock
+          skip_dirty_check: false
+          skip_fetch: true
+
+      - name: Update Pi Roam
+        run: |
+          curl -fsSL https://dl.earendil.com/pi-roam/stable/manifest.json -o packages/pi-roam/manifest.json
+          nix build --no-link .#pi-roam
+
+      - uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6
+        with:
+          commit_message: "chore(deps): bump pi roam"
+          commit_user_name: Flake Bot
+          commit_options: --no-verify --signoff
+          commit_author: Flake Bot <actions@github.com>
+          branch: main
+          file_pattern: packages/pi-roam/manifest.json
           skip_dirty_check: false
           skip_fetch: true
