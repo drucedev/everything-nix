@@ -12,10 +12,18 @@ desktop, development, agents and interactive Zsh rebuild aliases. Personal
 programs such as Ghostty, Zed, Pi and T3 Code come from
 `/etc/profiles/per-user/druce`. Niri session helpers stay system-wide.
 
-NixOS desktop, x86_64-linux. From the NixOS minimal installer (UEFI boot, flakes
-enabled):
+NixOS desktop, x86_64-linux. Have an [Agent Kit token](#agent-kit-token) ready:
+the installer needs it to fetch the private input. From the NixOS minimal
+installer (UEFI boot, flakes enabled), run everything in one root shell:
 
 ```sh
+sudo -i
+
+# Paste or type the token; Nix reads it from the environment.
+read -rs token
+export NIX_CONFIG="access-tokens = github.com=$token"
+unset token
+
 # Keep the checkout outside /mnt; disko mounts the target system there.
 git clone <repo-url> /tmp/everything-nix
 cd /tmp/everything-nix
@@ -25,16 +33,22 @@ lsblk -o NAME,PATH,SIZE,TYPE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
 readlink -f /dev/disk/by-id/nvme-KINGSTON_SKC3000D2048G_50026B768629E5B7
 
 # WARNING: erases the disk configured in modules/machines/thor/disk.nix.
-sudo nix run github:nix-community/disko#disko -- \
+nix run github:nix-community/disko#disko -- \
   --mode destroy,format,mount \
   --flake .#Thor
 
 # nixos-install prompts for the root password.
-sudo nixos-install --flake .#Thor --root /mnt
-sudo nixos-enter --root /mnt -c 'passwd druce'
+nixos-install --flake .#Thor --root /mnt
+nixos-enter --root /mnt -c 'passwd druce'
+
+# Keep the token for rebuilds on the installed system.
+printf '%s\n' "$NIX_CONFIG" |
+  install -D -m 0400 /dev/stdin /mnt/etc/nix/access-tokens.conf
+nixos-enter --root /mnt -c 'chown druce /etc/nix/access-tokens.conf'
+
 cd /
-sudo umount -R /mnt
-sudo reboot
+umount -R /mnt
+reboot
 ```
 
 After first boot, clone a persistent checkout to rebuild from:
@@ -59,22 +73,16 @@ sudo sh -c 'nix key convert-secret-to-public < /etc/nix/thor-signing-key'
 ## Agent Kit token
 
 The flake pins the private `drucedev/agent-kit`, and Nix fetches `github:`
-inputs only with a token from its own configuration. Create a fine-grained GitHub token with read-only Contents access to that
-repository alone, then store it where Nix reads it:
+inputs only with a token from its own configuration. Create a fine-grained
+GitHub token with read-only Contents access to that repository alone. The
+install steps above store it in `/etc/nix/access-tokens.conf`, which Thor's
+`nix.conf` includes. To replace it later:
 
 ```sh
 read -rs token
 printf 'access-tokens = github.com=%s\n' "$token" |
   sudo install -m 0400 -o druce -g root /dev/stdin /etc/nix/access-tokens.conf
 unset token
-```
-
-The first rebuild after adding the include passes the token by hand, because
-the running `nix.conf` does not include the file yet:
-
-```sh
-sudo nixos-rebuild switch --flake .#Thor \
-  --option access-tokens "$(sed -n 's/^access-tokens = //p' /etc/nix/access-tokens.conf)"
 ```
 
 Add the same token as the repository secret `AGENT_KIT_TOKEN` for CI. After
@@ -129,11 +137,14 @@ separately; Niri starts it at login.
 ## Secrets
 
 No age key is needed to install. When adding secrets, generate the key, paste
-the public key under `thor` in `secrets/secrets.nix`, then edit a secret:
+the public key it prints under `thor` in `secrets/secrets.nix`, then edit a
+secret. `-pq=false` matters: age cannot encrypt one secret to both a
+post-quantum key and an SSH key.
 
 ```sh
-sudo age-keygen -o /var/lib/agenix/age-key
-sudo age-keygen -y /var/lib/agenix/age-key
+sudo install -d -m 0700 /var/lib/agenix
+sudo nix shell nixpkgs#age -c \
+  age-keygen -pq=false -o /var/lib/agenix/age-key
 cd secrets
 nix run github:ryantm/agenix -- -e mysecret.age
 ```
