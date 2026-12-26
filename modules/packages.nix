@@ -81,6 +81,15 @@ in
         neovim
       ];
 
+    zshPlugins =
+      pkgs: with pkgs; [
+        oh-my-zsh
+        zsh-autosuggestions
+        zsh-completions
+        zsh-fzf-tab
+        zsh-syntax-highlighting
+      ];
+
     development =
       pkgs: with pkgs; [
         fd

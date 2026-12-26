@@ -1,18 +1,16 @@
-# Zinit and plugin loads — must run before completion.zsh compiles anything
+# Plugins from nixpkgs; must run after completion.zsh, as the git plugin calls compdef
 
-# Directory for storing zinit and its plugins
-ZINIT_HOME="$XDG_DATA_HOME/zinit/zinit.git"
+# load_plugin <file under a Nix profile's share directory>
+load_plugin() {
+  local matches=(${^${=NIX_PROFILES}}/share/$1(N))
+  if (( $#matches )); then
+    source "$matches[1]"
+  else
+    print -u2 "zsh: plugin not found in any Nix profile: $1"
+  fi
+}
 
-# Download zinit if it's not there
-[ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
-[ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
-
-# Load zinit
-source "${ZINIT_HOME}/zinit.zsh"
-
-# Zsh plugins
-zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-autosuggestions
-zinit light Aloxaf/fzf-tab
-zinit snippet OMZP::git
+load_plugin fzf-tab/fzf-tab.plugin.zsh
+load_plugin oh-my-zsh/plugins/git/git.plugin.zsh
+load_plugin zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+load_plugin zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

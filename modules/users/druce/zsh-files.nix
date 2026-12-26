@@ -1,8 +1,11 @@
-{ ... }:
+{ config, ... }:
 
+let
+  packages = config.packageSets;
+in
 {
   config.users.druce.zshFiles =
-    { ... }:
+    { pkgs, ... }:
     let
       zsh = ../../../dotfiles/zsh;
       common = [
@@ -18,6 +21,13 @@
       ];
     in
     {
+      users.users.druce.packages = packages.zshPlugins pkgs;
+      environment.pathsToLink = [
+        "/share/fzf-tab"
+        "/share/oh-my-zsh"
+        "/share/zsh-syntax-highlighting"
+      ];
+
       fleet.dotfiles.users.druce = [
         {
           target = ".zshenv";

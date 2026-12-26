@@ -1,6 +1,6 @@
-# Explicit source order — zinit must load before completions compile,
-# tool integrations follow, then aliases and platform-specific extras.
-for module in env plugin completion history tool alias; do
+# Explicit source order — plugins need the completion system, fzf's Tab binding
+# wraps fzf-tab's, then come aliases and platform-specific extras.
+for module in env completion plugin history tool alias; do
   source "$ZDOTDIR/$module.zsh"
 done
 

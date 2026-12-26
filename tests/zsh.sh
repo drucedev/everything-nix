@@ -3,7 +3,7 @@
 #
 # Builds a sandbox home, links the native files into it, and checks the bootstrap
 # chain: ~/.zshenv sets ZDOTDIR, everything else loads from ~/.config/zsh.
-# Zinit is stubbed so no downloads or access to personal plugins are needed.
+# A stub Nix profile stands in for the plugins, so nothing has to be built.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,9 +20,15 @@ esac
 
 sources="$REPO_ROOT/dotfiles/zsh"
 dest="$SANDBOX_HOME/.config/zsh"
-zinit="$SANDBOX_HOME/.local/share/zinit/zinit.git"
-mkdir -p "$dest" "$zinit/.git"
-printf 'zinit() { :; }\n' > "$zinit/zinit.zsh"
+profile="$SANDBOX/profile"
+mkdir -p "$dest"
+for plugin in fzf-tab/fzf-tab.plugin.zsh oh-my-zsh/plugins/{git/git,brew/brew,gradle/gradle}.plugin.zsh \
+  zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  mkdir -p "$profile/share/${plugin%/*}"
+  : > "$profile/share/$plugin"
+done
+echo 'compdef _git stub-git=git-push' > "$profile/share/oh-my-zsh/plugins/git/git.plugin.zsh"
 ln -s "$sources/bootstrap/.zshenv" "$SANDBOX_HOME/.zshenv"
 for source in "$sources/common/".z* "$sources/common/"*.zsh "$sources/$OS_PACKAGE/"*.zsh; do
   ln -s "$source" "$dest/"
@@ -32,7 +38,8 @@ done
 # would not.
 sandbox_env=(env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME \
                 -u XDG_CACHE_HOME -u XDG_BIN_HOME -u ZDOTDIR -u BROWSER \
-                -u DOCKER_CONFIG HOME="$SANDBOX_HOME")
+                -u DOCKER_CONFIG HOME="$SANDBOX_HOME" \
+                __NIXOS_SET_ENVIRONMENT_DONE=1 NIX_PROFILES="$SANDBOX/empty $profile")
 
 # zval <zsh flags> <zsh expression>: the expression's value in a fresh sandboxed
 # shell. A marker separates it from any startup noise; a failing shell prints
@@ -61,6 +68,8 @@ check "non-interactive shell chains \$ZDOTDIR/.zshenv" "$SANDBOX_HOME/.local/sta
       "$(zval -c '$XDG_STATE_HOME')"
 check "login shell sets ZDOTDIR" "$SANDBOX_HOME/.config/zsh" "$(zval -lc '$ZDOTDIR')"
 check "interactive shell loads the alias module" 1 "$(zval -ic '$+aliases[v]')"
+check "interactive shell loads plugins from a Nix profile, completions included" _git \
+      "$(zval -ic '${_comps[stub-git]}')"
 check "interactive shell keeps history in the state home" \
       "$SANDBOX_HOME/.local/state/zsh/history" "$(zval -ic '$HISTFILE')"
 check "interactive shell sources the $OS_PACKAGE extra" "$BROWSER_CMD" "$(zval -ic '$BROWSER')"
