@@ -22,12 +22,14 @@ sources="$REPO_ROOT/dotfiles/zsh"
 dest="$SANDBOX_HOME/.config/zsh"
 profile="$SANDBOX/profile"
 mkdir -p "$dest"
-for plugin in fzf-tab/fzf-tab.plugin.zsh oh-my-zsh/plugins/{git/git,brew/brew,gradle/gradle}.plugin.zsh \
+for plugin in fzf-tab/fzf-tab.plugin.zsh oh-my-zsh/lib/git.zsh \
+  oh-my-zsh/plugins/{git/git,brew/brew,gradle/gradle}.plugin.zsh \
   zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
   zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
   mkdir -p "$profile/share/${plugin%/*}"
   : > "$profile/share/$plugin"
 done
+echo 'git_current_branch() { :; }' > "$profile/share/oh-my-zsh/lib/git.zsh"
 echo 'compdef _git stub-git=git-push' > "$profile/share/oh-my-zsh/plugins/git/git.plugin.zsh"
 ln -s "$sources/bootstrap/.zshenv" "$SANDBOX_HOME/.zshenv"
 for source in "$sources/common/".z* "$sources/common/"*.zsh "$sources/$OS_PACKAGE/"*.zsh; do
@@ -70,6 +72,8 @@ check "login shell sets ZDOTDIR" "$SANDBOX_HOME/.config/zsh" "$(zval -lc '$ZDOTD
 check "interactive shell loads the alias module" 1 "$(zval -ic '$+aliases[v]')"
 check "interactive shell loads plugins from a Nix profile, completions included" _git \
       "$(zval -ic '${_comps[stub-git]}')"
+check "interactive shell defines the branch helper the git aliases call" 1 \
+      "$(zval -ic '$+functions[git_current_branch]')"
 check "interactive shell keeps history in the state home" \
       "$SANDBOX_HOME/.local/state/zsh/history" "$(zval -ic '$HISTFILE')"
 check "interactive shell sources the $OS_PACKAGE extra" "$BROWSER_CMD" "$(zval -ic '$BROWSER')"
