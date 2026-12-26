@@ -28,8 +28,8 @@ tailnet, but not from the internet.
   live in the agenix secret `authelia-users.age`; password reset is off.
 - Authelia's JWT secret and storage encryption key are generated on Ivaldi on
   first start and never leave it.
-- Homepage at `home.druce.dev` is the landing page. Each service module adds
-  its own tile.
+- Homepage at `home.druce.dev` is the landing page. Service modules add
+  their own tiles.
 - Home Assistant at `ha.home.druce.dev` skips Authelia and uses its own login,
   because the companion app cannot pass `forward_auth`. Enable its MFA per
   user.

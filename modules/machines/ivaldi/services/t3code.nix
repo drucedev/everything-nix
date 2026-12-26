@@ -64,19 +64,5 @@
         useACMEHost = "home.druce.dev";
         extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
       };
-
-      services.homepage-dashboard.services = [
-        {
-          Development = [
-            {
-              "T3 Code" = {
-                href = "https://t3.home.druce.dev";
-                icon = "mdi-robot";
-                description = "Coding agents";
-              };
-            }
-          ];
-        }
-      ];
     };
 }
