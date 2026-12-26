@@ -41,6 +41,19 @@ let
       });
     };
 
+  # Drop once nixos-unstable includes https://github.com/NixOS/nixpkgs/pull/607275.
+  python =
+    pkgs:
+    if pkgs.python3.pythonAtLeast "3.14" then
+      pkgs.python3
+      // {
+        doc = pkgs.python3.doc.overrideAttrs {
+          preBuildSphinx = "ln -s Doc/tools tools";
+        };
+      }
+    else
+      pkgs.python3;
+
 in
 {
   options.packageSets = lib.mkOption {
@@ -77,7 +90,7 @@ in
         tree-sitter
         gcc
         mise
-        python3
+        (python pkgs)
         nodejs_24
         gnumake
         gh
