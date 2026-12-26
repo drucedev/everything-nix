@@ -38,7 +38,7 @@
         libxrandr
         libxcb
         libxkbcommon
-        mesa
+        libgbm
         alsa-lib
         expat
         fontconfig
