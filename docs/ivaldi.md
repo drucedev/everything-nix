@@ -112,8 +112,8 @@ unset; `sudo` covers it.
 
 Remove the USB, then `ssh druce@ivaldi.lan` from Thor.
 
-Druce's shell, Neovim and CLI [dotfiles](dotfiles.md) are already in place.
-The first `nvim` downloads its plugins; Zsh's come with the system.
+Druce's shell, Neovim and CLI [dotfiles](dotfiles.md) are already in place,
+plugins included.
 
 ## Rebuild and update
 

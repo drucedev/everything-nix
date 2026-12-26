@@ -27,7 +27,6 @@ Files that applications rewrite are **writable copies**, created once:
 - `~/.config/cliamp/config.toml`
 - `~/.config/gh/config.yml`
 - `~/.config/mimeapps.list`, `user-dirs.dirs` and `user-dirs.locale`
-- `~/.config/nvim/lazy-lock.json`
 - `~/.config/zed/settings.json`
 
 A rebuild never overwrites a copy, and never recreates one you deleted. The
@@ -98,7 +97,7 @@ Changing the flavour touches, under `dotfiles/`:
 - `btop/btop.conf` and `btop/themes/`
 - `ghostty/config`
 - `niri/cfg/layout.kdl` (focus ring)
-- `nvim/lua/plugins/colorscheme.lua`
+- `nvim/init.lua`
 - `swaylock/config`
 - `zed/settings.json`
 

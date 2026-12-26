@@ -90,6 +90,21 @@ in
         zsh-syntax-highlighting
       ];
 
+    neovimPlugins =
+      pkgs:
+      let
+        start = name: path: {
+          name = "share/nvim/site/pack/nixpkgs/start/${name}";
+          inherit path;
+        };
+      in
+      [
+        (pkgs.linkFarm "neovim-plugins" [
+          (start "mini.nvim" pkgs.vimPlugins.mini-nvim)
+          (start "catppuccin" pkgs.vimPlugins.catppuccin-nvim)
+        ])
+      ];
+
     development =
       pkgs: with pkgs; [
         fd
