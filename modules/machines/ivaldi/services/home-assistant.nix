@@ -9,6 +9,12 @@
     {
       services.home-assistant = {
         enable = true;
+        extraComponents = [
+          "default_config"
+          "esphome"
+          "met"
+          "radio_browser"
+        ];
         config = {
           default_config = { };
           http = {
