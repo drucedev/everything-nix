@@ -236,9 +236,10 @@ login of its own, add Caddy's `basic_auth` before `reverse_proxy`.
 
 [Pi Roam](https://pi.dev/roam) is the family assistant at
 `https://roam.home.druce.dev`. It runs in the `roam` container, which reaches
-the internet but not the home network, the tailnet, or anything else on Ivaldi
-([ADR 20](adr/0020-run-pi-roam-in-a-container.md)). This repository only
-installs it; models, search, people and instructions are set in its UI.
+the internet but not the home network (except the router's DNS), the tailnet, or
+anything else on Ivaldi ([ADR 20](adr/0020-run-pi-roam-in-a-container.md)). This
+repository only installs it; models, search, people and instructions are set in
+its UI.
 
 Get a one-time owner link, valid for ten minutes, and open the `https` one:
 

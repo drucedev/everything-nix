@@ -5,6 +5,7 @@ let
   port = 8799;
   hostAddress = "10.233.1.1";
   localAddress = "10.233.1.2";
+  router = "192.168.1.1";
   package = ../../../../packages/pi-roam/package.nix;
 in
 {
@@ -15,12 +16,21 @@ in
     };
 
   config.nixos.ivaldi =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       pi-roam = pkgs.callPackage package { };
       iptables = "${pkgs.iptables}/bin/iptables -w";
       # In mangle, since Tailscale accepts its port ahead of the NixOS firewall.
-      blockHost = "PREROUTING -t mangle -i ve-roam -m addrtype --dst-type LOCAL -m conntrack --ctstate NEW -j DROP";
+      blockRules = map (match: "PREROUTING -t mangle -i ve-roam ${match} -j DROP") [
+        "-m addrtype --dst-type LOCAL -m conntrack --ctstate NEW"
+        # IPAddressAllow cannot limit the router to DNS.
+        "-d ${router} -m conntrack ! --ctorigdstport 53"
+      ];
     in
     {
       containers.roam = {
@@ -37,10 +47,7 @@ in
 
             networking = {
               useHostResolvConf = false;
-              nameservers = [
-                "9.9.9.9"
-                "1.1.1.1"
-              ];
+              nameservers = [ router ];
               firewall.allowedTCPPorts = [ port ];
             };
 
@@ -83,12 +90,15 @@ in
 
       systemd.services."container@roam" = {
         # Tied to the container, so a firewall reload never lifts it.
-        preStart = "${iptables} -C ${blockHost} 2>/dev/null || ${iptables} -A ${blockHost}";
-        postStop = "${iptables} -D ${blockHost}";
+        preStart = lib.concatMapStringsSep "\n" (
+          rule: "${iptables} -C ${rule} 2>/dev/null || ${iptables} -A ${rule}"
+        ) blockRules;
+        postStop = lib.concatMapStringsSep "\n" (rule: "${iptables} -D ${rule}") blockRules;
         serviceConfig = {
           IPAddressAllow = [
             hostAddress
             localAddress
+            router
           ];
           IPAddressDeny = [
             "10.0.0.0/8"

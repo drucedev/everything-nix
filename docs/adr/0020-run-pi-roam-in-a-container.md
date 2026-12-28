@@ -17,8 +17,8 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
 - Run one shared Pi Roam in a NixOS container with its own user namespace and
   network. Caddy serves it, and its own sign-in is the login.
 - The container reaches the internet but no private or tailnet address, and
-  cannot open connections to Ivaldi. It uses
-  public DNS servers because it cannot reach the router.
+  cannot open connections to Ivaldi. The one exception is DNS on the router,
+  which Ivaldi uses too; the router's other ports stay blocked.
 - The service cannot use the host's Nix daemon, which would build outside those
   network limits.
 - Install only. Models, keys, search, people and instructions are set in Pi
@@ -34,6 +34,8 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
   the owner can open everything.
 - Keys entered in the UI are in the container, where agents run as the same user.
   Give them spending limits.
+- Agents can look up the names of devices on the home network, but not connect to
+  them.
 - The container can read the host's Nix store, so secrets must never be in it.
 - Pi Roam is alpha. The nightly update only checks that a new version builds and
   starts its command, so its data needs backups.
