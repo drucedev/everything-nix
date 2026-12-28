@@ -243,16 +243,16 @@ installs it; models, search, people and instructions are set in its UI.
 Get a one-time owner link, valid for ten minutes, and open the `https` one:
 
 ```sh
-ssh -t druce@ivaldi.lan sudo systemd-run -M roam -qP -p User=family \
+ssh -t druce@ivaldi.lan sudo systemd-run -M roam -qP -p User=admin \
   /run/current-system/sw/bin/pi-roam --public-host roam.home.druce.dev
 ```
 
-Never open a shell as `family` with `nixos-container run`: it runs outside the
+Never open a shell as `admin` with `nixos-container run`: it runs outside the
 container's network limits, with startup files the agents can change.
 
 Then add `roam.home.druce.dev` under **Public address**, so invite links use it.
 
-Its data and files are in `/var/lib/nixos-containers/roam/home/family`. Nothing
+Its data and files are in `/var/lib/nixos-containers/roam/home/admin`. Nothing
 backs them up yet.
 
 A GitHub Action picks up new versions every night, and the next rebuild installs

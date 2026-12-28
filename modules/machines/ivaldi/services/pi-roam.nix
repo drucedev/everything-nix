@@ -44,7 +44,7 @@ in
               firewall.allowedTCPPorts = [ port ];
             };
 
-            users.users.family = {
+            users.users.admin = {
               isNormalUser = true;
               # On disk the files keep this number, and 1000 is druce on the host.
               uid = 2000;
@@ -69,7 +69,7 @@ in
               wantedBy = [ "multi-user.target" ];
               path = [ "/run/current-system/sw" ];
               serviceConfig = {
-                User = "family";
+                User = "admin";
                 WorkingDirectory = "~";
                 ExecStart = "${pi-roam}/bin/pi-roam server --port ${toString port} --host 0.0.0.0 --public-host ${domain}";
                 Restart = "on-failure";
