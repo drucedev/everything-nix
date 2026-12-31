@@ -7,10 +7,12 @@
       files = ../../../dotfiles;
       launchers = [
         "applications/cliamp.desktop"
+        "applications/pi-roam.desktop"
         "applications/x.desktop"
         "applications/zenmoney.desktop"
         "icons/hicolor/256x256/apps/zenmoney.png"
         "icons/hicolor/scalable/apps/cliamp.svg"
+        "icons/hicolor/scalable/apps/pi-roam.svg"
         "icons/hicolor/scalable/apps/x.svg"
       ];
       xdg = [

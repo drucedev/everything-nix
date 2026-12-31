@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Pi Roam
+Comment=Start Pi Roam and open it
+GenericName=Coding agent
+Exec=sh -c "pi-roam start >/dev/null && exec brave --app=http://127.0.0.1:8799/"
+Icon=pi-roam
+Terminal=false
+StartupNotify=true
+StartupWMClass=brave-127.0.0.1__-Default
+Categories=Development;
+Keywords=pi;roam;agent;

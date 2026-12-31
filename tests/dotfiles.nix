@@ -60,10 +60,12 @@ let
         ".config/hypr/display.lua"
         ".local/bin/awww-start"
         ".local/share/applications/cliamp.desktop"
+        ".local/share/applications/pi-roam.desktop"
         ".local/share/applications/x.desktop"
         ".local/share/applications/zenmoney.desktop"
         ".local/share/icons/hicolor/256x256/apps/zenmoney.png"
         ".local/share/icons/hicolor/scalable/apps/cliamp.svg"
+        ".local/share/icons/hicolor/scalable/apps/pi-roam.svg"
         ".local/share/icons/hicolor/scalable/apps/x.svg"
       ];
       expected = {

@@ -118,7 +118,10 @@ agentik install roam
 pi-roam
 ```
 
-Open the link it prints and sign in to a model provider.
+Open the link it prints in Brave and sign in to a model provider. From then on,
+**Pi Roam** in the app launcher starts it if needed and opens it in its own
+window. If that window asks you to sign in, run `pi-roam login --link` and open
+the new link in Brave.
 
 It listens only on Thor and runs in the background until `pi-roam stop` or a
 shutdown. Its agents run as `druce`, with access to all of Druce's files.
