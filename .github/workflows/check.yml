@@ -12,7 +12,7 @@ jobs:
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
         with:
-          extra_nix_config: access-tokens = github.com=${{ secrets.AGENT_KIT_TOKEN }}
+          extra_nix_config: access-tokens = github.com=${{ secrets.PRIVATE_REPOS_TOKEN }}
 
       - run: nix flake check --no-build -Lv
       - name: Evaluate dotfile fixtures on both NixOS channels

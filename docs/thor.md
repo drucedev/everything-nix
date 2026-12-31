@@ -85,8 +85,10 @@ printf 'access-tokens = github.com=%s\n' "$token" |
 unset token
 ```
 
-Add the same token as the repository secret `AGENT_KIT_TOKEN` for CI. After
-each rebuild that changes `agentik`, run `agentik update`; the first time, run
+CI needs its own token, as the repository secret `PRIVATE_REPOS_TOKEN`, with
+read-only Contents access to `agent-kit` and `pid-mono`.
+
+After each rebuild that changes `agentik`, run `agentik update`; the first time, run
 `agentik install`.
 
 ## Rebuild and update
