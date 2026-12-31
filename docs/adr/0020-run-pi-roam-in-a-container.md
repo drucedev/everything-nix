@@ -48,7 +48,7 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
 - Agents can look up the names of devices on the home network, but not connect to
   them.
 - The container can read the host's Nix store, so secrets must never be in it.
-- Pi Roam is alpha. The nightly update only checks that a new version builds and
-  starts its command.
+- Pi Roam is alpha. The nightly update accepts a new version only if every
+  plugin loads in it, but does not check that they work.
 - The backups are on Ivaldi's only disk. They help after a bad update or a
   deletion, not after a disk failure.

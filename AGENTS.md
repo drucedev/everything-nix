@@ -82,6 +82,7 @@ python3 -I -B tests/dotfiles.py   # the installer
 bash tests/zsh.sh                 # after changing dotfiles/zsh
 bash tests/niri.sh                # after changing dotfiles/niri; needs niri
 bash tests/hyprland.sh            # after changing dotfiles/hypr; needs Hyprland
+bash tests/pi-roam.sh "$(nix build --no-link --print-out-paths .#pi-roam)/bin/pi-roam" <pid-mono checkout>  # after changing pi-roam.json
 nix build -L .#checks.x86_64-linux.pi-roam-vm  # after changing pi-roam.nix; needs KVM
 ```
 

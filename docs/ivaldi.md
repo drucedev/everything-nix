@@ -309,8 +309,9 @@ sudo systemctl stop container@roam &&
 
 For the plugins, press **Update** on Pi Roam's Plugins page.
 
-For Pi Roam, a GitHub Action picks up new versions every night, and the next
-rebuild installs them. To update by hand, download the
+For Pi Roam, a GitHub Action picks up new versions every night if every plugin
+loads in them, and the next rebuild installs them. It reads `pid-mono` with the
+[CI token](thor.md#agent-kit-token). To update by hand, download the
 [release manifest](https://dl.earendil.com/pi-roam/stable/manifest.json) to
 `packages/pi-roam/manifest.json` and rebuild. For logs, run
 `sudo nixos-container run roam -- journalctl -u pi-roam`.

@@ -32,7 +32,11 @@ jobs:
       - name: Update Pi Roam
         run: |
           curl -fsSL https://dl.earendil.com/pi-roam/stable/manifest.json -o packages/pi-roam/manifest.json
-          nix build --no-link .#pi-roam
+          pi_roam=$(nix build --no-link --print-out-paths .#pi-roam)
+          gh repo clone drucedev/pid-mono "$RUNNER_TEMP/pid-mono" -- --depth 1
+          bash tests/pi-roam.sh "$pi_roam/bin/pi-roam" "$RUNNER_TEMP/pid-mono"
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPOS_TOKEN }}
 
       - uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6
         with:
