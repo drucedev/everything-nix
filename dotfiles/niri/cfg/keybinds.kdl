@@ -8,12 +8,12 @@ binds {
     ALT+Return                          hotkey-overlay-title="Open Terminal: Ghostty" { spawn "ghostty"; }
     ALT+Space                           hotkey-overlay-title="Open App Launcher" { spawn "qs" "-c" "bilskirnir" "ipc" "call" "popup" "toggle" "launcher"; }
     ALT+B                               hotkey-overlay-title="Open Browser: Brave" { spawn "brave"; }
-    Mod+ALT+L                           hotkey-overlay-title="Lock Screen: Swaylock" { spawn-sh "swaylock -f"; }
-    Mod+ALT+Space                       hotkey-overlay-title="Power Menu" { spawn "qs" "-c" "bilskirnir" "ipc" "call" "popup" "toggle" "power"; }
+    Super+ALT+L                         hotkey-overlay-title="Lock Screen: Swaylock" { spawn-sh "swaylock -f"; }
+    Super+ALT+Space                     hotkey-overlay-title="Power Menu" { spawn "qs" "-c" "bilskirnir" "ipc" "call" "popup" "toggle" "power"; }
 
     // Please choose your own file manager.
     Mod+E                               hotkey-overlay-title="File Manager: Nautilus" { spawn "nautilus"; }
-    Mod+ALT+W                           hotkey-overlay-title="Choose Wallpaper" { spawn "qs" "-c" "bilskirnir" "ipc" "call" "popup" "toggle" "wallpaper"; }
+    Super+ALT+W                         hotkey-overlay-title="Choose Wallpaper" { spawn "qs" "-c" "bilskirnir" "ipc" "call" "popup" "toggle" "wallpaper"; }
 
     // ─── Audio Controls ───
     XF86AudioRaiseVolume                allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"; }
