@@ -66,15 +66,28 @@ in
               file
               git
               jq
+              # Pi Roam installs the plugins' repository with npm.
+              nodejs
               poppler-utils
               python3
               ripgrep
               unzip
             ]);
 
+            programs.ssh.knownHosts."github.com".publicKey =
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
             systemd.services.pi-roam = {
               wantedBy = [ "multi-user.target" ];
               path = [ "/run/current-system/sw" ];
+              preStart = ''
+                mkdir -p ~/.config/pi/server/default
+                ln -sfn ${./pi-roam.json} ~/.config/pi/server/default/pi.json
+                if [ ! -e ~/.ssh/id_ed25519 ]; then
+                  install -d -m 700 ~/.ssh
+                  ssh-keygen -q -t ed25519 -N "" -C pi-roam -f ~/.ssh/id_ed25519
+                fi
+              '';
               serviceConfig = {
                 User = "admin";
                 WorkingDirectory = "~";

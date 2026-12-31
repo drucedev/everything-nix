@@ -21,8 +21,15 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
   which Ivaldi uses too; the router's other ports stay blocked.
 - The service cannot use the host's Nix daemon, which would build outside those
   network limits.
-- Install only. Models, keys, search, people and instructions are set in Pi
-  Roam's UI, so they are not in this public repository.
+- This repository sets which plugins run and turns off `AGENTS.md` files and
+  prompt templates, in `pi-roam.json`. Skills stay on, so agents can have their
+  own. Models, keys, search, people and instructions
+  are set in Pi Roam's UI, so they are not in this public repository.
+- The family assistant's plugins come from the private `drucedev/pid-mono`.
+  Pi Roam follows its default branch with a read-only deploy key that the
+  container makes itself, and installs an update when someone presses Update. A
+  flake input would keep the key away from agents, but every plugin update
+  would need a rebuild.
 - Package Pi's official release files in `packages/pi-roam`, pinned by the
   hashes in the release manifest. A community flake was rejected because it
   adds a third party whose code would update automatically.
@@ -34,6 +41,8 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
   the owner can open everything.
 - Keys entered in the UI are in the container, where agents run as the same user.
   Give them spending limits.
+- Agents can read the deploy key, and with it all of `pid-mono`. They cannot
+  write to that repository.
 - Agents can look up the names of devices on the home network, but not connect to
   them.
 - The container can read the host's Nix store, so secrets must never be in it.

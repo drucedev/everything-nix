@@ -1,0 +1,29 @@
+{
+  "plugins": {
+    "sources": ["ssh://git@github.com/drucedev/pid-mono"],
+    "off": [
+      "pi.coding",
+      "pi.onboarding",
+      "pi.home",
+      "pi.vcs",
+      "pi.git",
+      "pi.terminals",
+      "pi.ports",
+      "pi.ssh",
+      "pi.docs",
+      "pi.layout",
+      "pi.debug",
+      "pi.canvas"
+    ]
+  },
+  "kinds": {
+    "pi.prompt.agents-files": {
+      "value": { "serverGlobal": false, "machineGlobal": false, "workingFolder": false },
+      "lock": true
+    },
+    "pi.prompt.templates": {
+      "value": { "user": false, "project": false },
+      "lock": true
+    }
+  }
+}

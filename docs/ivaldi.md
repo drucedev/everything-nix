@@ -237,9 +237,28 @@ login of its own, add Caddy's `basic_auth` before `reverse_proxy`.
 [Pi Roam](https://pi.dev/roam) is the family assistant at
 `https://roam.home.druce.dev`. It runs in the `roam` container, which reaches
 the internet but not the home network (except the router's DNS), the tailnet, or
-anything else on Ivaldi ([ADR 20](adr/0020-run-pi-roam-in-a-container.md)). This
-repository only installs it; models, search, people and instructions are set in
-its UI.
+anything else on Ivaldi ([ADR 20](adr/0020-run-pi-roam-in-a-container.md)).
+`modules/machines/ivaldi/services/pi-roam.json` sets its plugins; models,
+search, people and instructions are set in its UI.
+
+### Set up
+
+If Pi Roam already ran here without the plugins, rebuild and [start over](#start-over)
+first.
+
+The assistant's plugins are in the private `drucedev/pid-mono`. On its first
+start, the container makes a key for it. Print the public half on Ivaldi:
+
+```sh
+sudo cat /var/lib/nixos-containers/roam/home/admin/.ssh/id_ed25519.pub
+```
+
+Add it on GitHub under **Settings > Deploy keys** of `pid-mono`, without write
+access. Then restart Pi Roam, which installs the plugins:
+
+```sh
+sudo systemctl -M roam restart pi-roam
+```
 
 Get a one-time owner link, valid for ten minutes, and open the `https` one:
 
@@ -252,12 +271,33 @@ Never open a shell as `admin` with `nixos-container run`: it runs outside the
 container's network limits, with startup files the agents can change.
 
 Then add `roam.home.druce.dev` under **Public address**, so invite links use it.
+The guide in `pid-mono`, `packages/pid-roam-assistant/README.md`, covers the
+model, the time zone and inviting someone.
+
+### Start over
+
+This removes every Bot, chat, sign-in and key. Move the data out of the
+container, where agents could still read it, then follow [Set up](#set-up):
+
+```sh
+sudo systemctl stop container@roam &&
+  sudo mv -T /var/lib/nixos-containers/roam/home/admin "/var/lib/pi-roam-old-$(date +%s)" &&
+  sudo systemctl start container@roam
+```
+
+The old data stays in `/var/lib/pi-roam-old-*` until you delete it.
+
+### Data
 
 Its data and files are in `/var/lib/nixos-containers/roam/home/admin`. Nothing
 backs them up yet.
 
-A GitHub Action picks up new versions every night, and the next rebuild installs
-them. To update by hand, download the
+### Update
+
+For the plugins, press **Update** on Pi Roam's Plugins page.
+
+For Pi Roam, a GitHub Action picks up new versions every night, and the next
+rebuild installs them. To update by hand, download the
 [release manifest](https://dl.earendil.com/pi-roam/stable/manifest.json) to
 `packages/pi-roam/manifest.json` and rebuild. For logs, run
 `sudo nixos-container run roam -- journalctl -u pi-roam`.
