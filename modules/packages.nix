@@ -165,6 +165,7 @@ in
         ai.beads
         ai.beads-viewer
         (t3code pkgs).desktop
+        (pkgs.callPackage ../packages/pi-roam/package.nix { })
       ];
 
     serverAgents =

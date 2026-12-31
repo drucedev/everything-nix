@@ -107,6 +107,33 @@ game. Run `nixgc` when you want the space back: it keeps the ten newest
 system generations, deletes what is unused and links duplicate files.
 `nixgc-ivaldi` does the same on Ivaldi.
 
+## Pi Roam
+
+[Pi Roam](https://pi.dev/roam) on Thor is a coding tool to tinker with. It
+shares only its package with the family's Pi Roam on Ivaldi. After the first
+rebuild that includes it, install Agent Kit into it, then start it:
+
+```sh
+agentik install roam
+pi-roam
+```
+
+Open the link it prints and sign in to a model provider.
+
+It listens only on Thor and runs in the background until `pi-roam stop` or a
+shutdown. Its agents run as `druce`, with access to all of Druce's files.
+
+Pi Roam changes itself through plugins, since its own files are in the
+read-only Nix store. Ask it to make one, or start one yourself:
+
+```sh
+pi-roam plugin new <folder> --name <name> --description <text>
+```
+
+If a plugin breaks it, run `pi-roam plugin off <name>`.
+
+A rebuild that changes Pi Roam takes effect after `pi-roam restart`.
+
 ## T3 Code mobile
 
 Thor pins T3 Code to TCP `3773` (`T3CODE_PORT`) and opens it on the Wi-Fi
