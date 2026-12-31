@@ -81,6 +81,7 @@ nix eval --impure --json --expr 'import ./tests/dotfiles.nix (builtins.getFlake 
 python3 -I -B tests/dotfiles.py   # the installer
 bash tests/zsh.sh                 # after changing dotfiles/zsh
 bash tests/niri.sh                # after changing dotfiles/niri; needs niri
+bash tests/hyprland.sh            # after changing dotfiles/hypr; needs Hyprland
 ```
 
 CI runs the flake check, the dotfile evaluation and the installer suite, on

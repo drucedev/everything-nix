@@ -131,6 +131,18 @@ in
         awww
       ];
 
+    hyprlandSession =
+      pkgs: with pkgs; [
+        xdg-user-dirs
+        nautilus
+        quickshell
+        swaylock
+        wl-clipboard
+        awww
+        grim
+        slurp
+      ];
+
     desktop =
       pkgs: with pkgs; [
         zed-editor

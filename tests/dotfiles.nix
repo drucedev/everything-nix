@@ -56,6 +56,8 @@ let
         ".config/niri/cfg/layout.kdl"
         ".config/niri/cfg/misc.kdl"
         ".config/niri/cfg/rules.kdl"
+        ".config/hypr/hyprland.lua"
+        ".config/hypr/display.lua"
         ".local/bin/awww-start"
         ".local/share/applications/cliamp.desktop"
         ".local/share/applications/x.desktop"
@@ -94,12 +96,18 @@ let
     assert builtins.all (
       f:
       f.writable == builtins.elem f.target writable
-      && (baseNameOf f.source == baseNameOf f.target || f.target == ".config/niri/cfg/display.kdl")
+      && (
+        baseNameOf f.source == baseNameOf f.target
+        || f.target == ".config/niri/cfg/display.kdl"
+        || f.target == ".config/hypr/display.lua"
+      )
     ) actual.druce;
     assert builtins.all (
       f:
       if f.target == ".config/niri/cfg/display.kdl" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/niri/outputs/thor.kdl
+      else if f.target == ".config/hypr/display.lua" then
+        builtins.readFile f.source == builtins.readFile ../dotfiles/hypr/outputs/thor.lua
       else if f.target == ".config/ghostty/config" then
         builtins.readFile f.source == builtins.readFile ../dotfiles/ghostty/config
       else if f.target == ".config/swaylock/config" then
@@ -122,6 +130,11 @@ let
       || invalid [
         (file ".config/niri/config.kdl")
       ] "Druce's Niri files include .config/niri/cfg/display.kdl; the machine must supply it.";
+    assert
+      name != "Thor"
+      || invalid [
+        (file ".config/hypr/hyprland.lua")
+      ] "Druce's Hyprland files require .config/hypr/display.lua; the machine must supply it.";
     assert overlaps "a" && overlaps "a/b";
     assert builtins.all unsafe [
       ""

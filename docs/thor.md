@@ -2,7 +2,7 @@
 
 Start with [host.nix](../modules/machines/thor/host.nix) for machine defaults.
 Thor selects the [workstation profile](../modules/profiles/workstation.nix)
-and [features](../modules/features/) for Niri, the greeter, NVIDIA,
+and [features](../modules/features/) for Niri, Hyprland, the greeter, NVIDIA,
 development and T3 access. The output name and Wi-Fi interface stay in
 `host.nix`. See [shared NixOS settings](../modules/platforms/nixos/) and
 [package definitions](../modules/packages.nix).
@@ -133,6 +133,19 @@ reaches T3 at `http://thor:3773` with MagicDNS.
 
 Thor installs Quickshell. Install [Bilskirnir](https://github.com/drucedev/bilskirnir)
 separately; Niri starts it at login.
+
+## Hyprland
+
+Niri is the configured NixOS default, but the greeter preselects each account's
+last session. Select Niri on an account's first login and after using Hyprland.
+Pick Hyprland in the session list to play with tearing
+([ADR 21](adr/0021-offer-hyprland-beside-niri-on-thor.md)).
+Run Counter-Strike 2 fullscreen on DP-5 with nothing drawn over it; if it does
+not tear, check `tearingBlockedBy`:
+
+```sh
+hyprctl monitors
+```
 
 ## Secrets
 

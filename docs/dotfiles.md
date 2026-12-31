@@ -13,6 +13,7 @@ A system switch installs each account's configuration files from
 | [Desktop apps](../modules/users/druce/desktop-app-files.nix): Zed, Cliamp | ✓ | |
 | [Desktop session](../modules/users/druce/desktop-session-files.nix): Ghostty, swaylock, launchers, XDG | ✓ | |
 | [Niri](../modules/users/druce/niri-files.nix), with [Thor's monitors](../modules/machines/thor/displays.nix) | ✓ | |
+| [Hyprland](../modules/users/druce/hyprland-files.nix), with [Thor's monitors](../modules/machines/thor/displays.nix) | ✓ | |
 
 ## Change a file
 
@@ -94,6 +95,7 @@ Changing the flavour touches, under `dotfiles/`:
 
 - `btop/btop.conf` and `btop/themes/`
 - `ghostty/config`
+- `hypr/hyprland.lua` (window borders)
 - `niri/cfg/layout.kdl` (focus ring)
 - `nvim/init.lua`
 - `swaylock/config`

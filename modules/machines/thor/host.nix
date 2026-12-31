@@ -16,6 +16,7 @@ in
   config.nixos.thor = lib.mkMerge [
     config.nixos.profiles.workstation
     config.nixos.features.niri
+    config.nixos.features.hyprland
     config.nixos.features.niriGreeter
     config.nixos.features.nvidia
     config.nixos.features.development
@@ -26,6 +27,7 @@ in
     config.users.druce.desktopAppFiles
     config.users.druce.desktopSessionFiles
     config.users.druce.niriFiles
+    config.users.druce.hyprlandFiles
     config.users.druce.cli
     config.users.druce.desktop
     config.users.druce.development
