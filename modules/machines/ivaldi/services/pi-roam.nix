@@ -7,15 +7,8 @@ let
   localAddress = "10.233.1.2";
   router = "192.168.1.1";
   package = ../../../../packages/pi-roam/package.nix;
-in
-{
-  config.perSystem =
-    { pkgs, ... }:
-    {
-      packages.pi-roam = pkgs.callPackage package { };
-    };
 
-  config.nixos.ivaldi =
+  module =
     {
       config,
       lib,
@@ -125,6 +118,30 @@ in
         };
       };
 
+      systemd.services.pi-roam-backup = {
+        description = "Back up Pi Roam's data";
+        startAt = "04:00";
+        path = [
+          pkgs.gnutar
+          pkgs.zstd
+        ];
+        serviceConfig = {
+          Type = "oneshot";
+          StateDirectory = "pi-roam-backup";
+          StateDirectoryMode = "0700";
+          WorkingDirectory = "%S/pi-roam-backup";
+          UMask = "0077";
+          # Stopped, so that its databases are copied whole.
+          ExecStartPre = "${pkgs.systemd}/bin/systemctl -M roam stop pi-roam";
+          ExecStopPost = "${pkgs.systemd}/bin/systemctl -M roam start pi-roam";
+        };
+        script = ''
+          tar --zstd --numeric-owner -cf partial -C /var/lib/nixos-containers/roam/home admin
+          mv partial "$(date +%Y-%m-%dT%H-%M-%S).tar.zst"
+          ls ./*.tar.zst | head -n -7 | xargs -r rm --
+        '';
+      };
+
       networking = {
         nat = {
           enable = true;
@@ -153,4 +170,14 @@ in
         }
       ];
     };
+in
+{
+  config.perSystem =
+    { pkgs, ... }:
+    {
+      packages.pi-roam = pkgs.callPackage package { };
+      checks.pi-roam-vm = pkgs.testers.runNixOSTest (import ../../../../tests/pi-roam-vm.nix module);
+    };
+
+  config.nixos.ivaldi = module;
 }

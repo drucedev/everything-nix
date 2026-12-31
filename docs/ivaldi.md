@@ -287,10 +287,23 @@ sudo systemctl stop container@roam &&
 
 The old data stays in `/var/lib/pi-roam-old-*` until you delete it.
 
-### Data
+### Back up and restore
 
-Its data and files are in `/var/lib/nixos-containers/roam/home/admin`. Nothing
-backs them up yet.
+Its data and files are in `/var/lib/nixos-containers/roam/home/admin`. Every
+night at 04:00 Pi Roam stops briefly while they are copied to
+`/var/lib/pi-roam-backup`, which keeps the newest seven copies. They are on the
+same disk, so they don't survive its failure. To make one now, such as before
+an update, run `sudo systemctl start pi-roam-backup`.
+
+To restore one, use its file name. The data it replaces also moves to
+`/var/lib/pi-roam-old-*`:
+
+```sh
+sudo systemctl stop container@roam &&
+  sudo mv -T /var/lib/nixos-containers/roam/home/admin "/var/lib/pi-roam-old-$(date +%s)" &&
+  sudo tar --zstd --numeric-owner -xpf /var/lib/pi-roam-backup/<copy>.tar.zst -C /var/lib/nixos-containers/roam/home &&
+  sudo systemctl start container@roam
+```
 
 ### Update
 

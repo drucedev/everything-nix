@@ -30,6 +30,8 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
   container makes itself, and installs an update when someone presses Update. A
   flake input would keep the key away from agents, but every plugin update
   would need a rebuild.
+- Stop Pi Roam every night and copy its data to a folder only root can read,
+  keeping seven copies.
 - Package Pi's official release files in `packages/pi-roam`, pinned by the
   hashes in the release manifest. A community flake was rejected because it
   adds a third party whose code would update automatically.
@@ -47,4 +49,6 @@ Neither nixpkgs, llm-agents nor Pi's own flake packages Pi Roam.
   them.
 - The container can read the host's Nix store, so secrets must never be in it.
 - Pi Roam is alpha. The nightly update only checks that a new version builds and
-  starts its command, so its data needs backups.
+  starts its command.
+- The backups are on Ivaldi's only disk. They help after a bad update or a
+  deletion, not after a disk failure.
